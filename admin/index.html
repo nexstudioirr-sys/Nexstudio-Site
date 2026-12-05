@@ -4,4 +4,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css"></head>
 <body><div class="wrapx" id="app"></div><div id="toast" role="status" aria-live="polite"></div>
-<script src="../icons.js"></script><script src="../data.js"></script><script src="auth.js"></script><script src="admin.js"></script></body></html>
+<script src="../icons.js"></script><script src="../data.js"></script>
+<script>
+  (function(){
+    var v = window.NEX_DATA && window.NEX_DATA.version || Date.now();
+    var links = document.querySelectorAll('link[rel="stylesheet"][href$=".css"]');
+    links.forEach(function(l){ if(!/\?v=/.test(l.href)) l.href += '?v=' + v; });
+    var scripts = ['auth.js','admin.js'];
+    scripts.forEach(function(s){
+      var sc = document.createElement('script');
+      sc.src = s + '?v=' + v;
+      document.body.appendChild(sc);
+    });
+  })();
+</script>
+</body></html>

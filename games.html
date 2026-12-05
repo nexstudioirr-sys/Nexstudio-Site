@@ -2,4 +2,15 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>نکس استودیو</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
-<body data-page="games"><noscript>برای نمایش سایت جاوااسکریپت را فعال کنید.</noscript><script src="icons.js"></script><script src="site.js"></script></body></html>
+<body data-page="games"><noscript>برای نمایش سایت جاوااسکریپت را فعال کنید.</noscript><script src="icons.js"></script><script src="site.js"></script>
+<script>
+  (function(){
+    var s = document.createElement('script');
+    s.src = 'data.js?v=' + Date.now();
+    s.onload = function(){ var v = window.NEX_DATA && window.NEX_DATA.version || Date.now(); 
+      document.querySelectorAll('link[rel="stylesheet"][href$=".css"]').forEach(function(l){ if(!/\?v=/.test(l.href)) l.href += '?v=' + v; });
+    };
+    document.head.appendChild(s);
+  })();
+</script>
+</body></html>
