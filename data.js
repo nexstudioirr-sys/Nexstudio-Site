@@ -6,7 +6,7 @@ window.NEX_DATA = {
       "name": "Nexoria",
       "short": "جهانی فانتزی",
       "desc": "نکسوریا یک بازی باز‌منبع tipo ووکسلِ RPG است. در جهان distinctions vaguely procedural با شهرها، Kerkه‌ها، غارها و dungeon‌ها استكشاف می‌کنی، با NPCها می‌کاری و معامله می‌کاری،.Sendها می‌خری، جست‌و‌جو می‌کنی و در جنگ با شمشیر، کمان، جادو و درخت‌های مهارت مشارکت می‌کنی. می‌توانیmounted روی حیوانات می‌رویی، غلیدر بچینی، کابوساً کارت ساخته، کوست‌ها را انجام دهی و یا روی سرورهای多人-player با دیگران بازی کنی. نسخه ۰.۱۸.۰، لایسنس GPL-3.0-or-later.",
-      "cover": "uploads/1572b6e87ad635bc.webp",
+      "cover": "uploads/a4b683f5f0a223da.webp",
       "images": [],
       "videos": [],
       "downloads": [],
