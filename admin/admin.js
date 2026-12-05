@@ -1,0 +1,255 @@
+(function () {
+  'use strict';
+
+  /* ================= login ================= */
+  var GHK = 'nex_gh', AK = 'nex_k', AT = 'nex_t', LK = 'nex_lock', TE = new TextEncoder(), root = document.getElementById('app'), ghRef = null;
+  function E(tag, p) { var e = document.createElement(tag); p = p || {}; Object.keys(p).forEach(function (k) { if (k === 'text') e.textContent = p[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), p[k]); else if (k in e) e[k] = p[k]; else e.setAttribute(k, p[k]); }); [].slice.call(arguments, 2).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
+  var b64 = function (buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); };
+  var unb64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
+  function derive(pass, salt, ctx) { return crypto.subtle.importKey('raw', TE.encode(pass), 'PBKDF2', false, ['deriveBits']).then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: TE.encode(salt + '|' + ctx), iterations: 200000, hash: 'SHA-256' }, k, 256); }); }
+  var aesKey = function (raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']); };
+  function encText(key, text) { var iv = crypto.getRandomValues(new Uint8Array(12)); return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, TE.encode(text)).then(function (ct) { return { iv: b64(iv), ct: b64(ct) }; }); }
+  function decText(key, o) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, key, unb64(o.ct)).then(function (b) { return new TextDecoder().decode(b); }); }
+  function unlock(key) { return crypto.subtle.exportKey('raw', key).then(function (raw) { sessionStorage.setItem(AK, b64(raw)); sessionStorage.setItem(AT, String(Date.now() + 12 * 3600 * 1000)); }); }
+  function logout() { sessionStorage.removeItem(AK); sessionStorage.removeItem(AT); location.reload(); }
+  function screen(title, note, fields, btn, submit, extra) {
+    var err = E('p', { className: 'hint', style: 'color:#a2452f;font-weight:700;min-height:1.6em' }), inputs = {};
+    var form = E('form', { className: 'box', onsubmit: function (e) { e.preventDefault(); err.textContent = ''; var vals = {}; Object.keys(inputs).forEach(function (k) { vals[k] = inputs[k].value; }); submit(vals, err, go); } }, E('h1', { text: title }), note ? E('p', { className: 'hint', text: note }) : null);
+    fields.forEach(function (f) { inputs[f[0]] = E('input', { type: f[2] || 'text', className: 'ltr', autocomplete: f[3] || 'off', value: f[4] || '' }); form.appendChild(E('label', { text: f[1] }, inputs[f[0]])); });
+    var go = E('button', { className: 'btn primary', type: 'submit', text: btn });
+    form.appendChild(err); form.appendChild(go); if (extra) form.appendChild(extra);
+    root.innerHTML = ''; root.appendChild(E('div', { className: 'auth' }, form));
+  }
+  function ghPut(g, path, text) {
+    var url = 'https://api.github.com/repos/' + encodeURIComponent(g.owner) + '/' + encodeURIComponent(g.repo) + '/contents/' + path, hd = { Authorization: 'Bearer ' + g.token, Accept: 'application/vnd.github+json' };
+    return fetch(url + '?ref=' + encodeURIComponent(g.branch || 'main'), { headers: hd }).then(function (r) { return r.ok ? r.json() : r.status === 404 ? {} : Promise.reject(r.status); }).then(function (cur) {
+      return fetch(url, { method: 'PUT', headers: hd, body: JSON.stringify({ message: 'update ' + path, branch: g.branch || 'main', sha: cur.sha, content: btoa(unescape(encodeURIComponent(text))) }) });
+    }).then(function (r) { if (!r.ok) return Promise.reject(r.status); });
+  }
+  function setupScreen(change) {
+    var g = change && ghRef ? ghRef : { branch: 'main' };
+    var fields = [['user', 'نام کاربری', 'text', 'username'], ['pass', 'رمز عبور (حداقل ۸ کاراکتر)', 'password', 'new-password'], ['pass2', 'تکرار رمز', 'password', 'new-password']];
+    if (!change) fields.push(['owner', 'نام‌کاربری گیت‌هاب (اختیاری، برای ذخیرهٔ خودکار)', 'text'], ['repo', 'نام مخزن (اختیاری)', 'text'], ['token', 'توکن گیت‌هاب (اختیاری)', 'password']);
+    screen(change ? 'تغییر نام‌کاربری و رمز' : 'ساخت حساب مدیر', change ? null : 'بار اول است. نام‌کاربری و رمز را انتخاب کنید. اگر مشخصات گیت‌هاب را بدهید، ذخیره خودکار انجام می‌شود؛ وگرنه فایلی دانلود می‌شود که باید در پوشهٔ admin جایگزین کنید.', fields, 'ذخیره', function (v, err, btn) {
+      if (!v.user.trim() || v.pass.length < 8) return err.textContent = 'نام‌کاربری و رمزِ حداقل ۸ کاراکتری لازم است.';
+      if (v.pass !== v.pass2) return err.textContent = 'تکرار رمز یکسان نیست.';
+      btn.disabled = true; btn.textContent = 'در حال ساخت…';
+      var salt = hex(crypto.getRandomValues(new Uint8Array(16))), gg = change ? g : { owner: (v.owner || '').trim(), repo: (v.repo || '').trim(), token: (v.token || '').trim(), branch: 'main' };
+      derive(v.pass, salt, 'auth').then(function (hh) {
+        var text = '/* نام کاربری و رمز پنل (هش‌شده) */\nwindow.NEX_AUTH = ' + JSON.stringify({ user: v.user.trim(), salt: salt, hash: hex(hh) }, null, 2) + ';\n';
+        return derive(v.pass, salt, 'enc').then(aesKey).then(function (key) { return unlock(key).then(function () { return key; }); }).then(function (key) {
+          var done = function (saved) {
+            var cont = function () { openPanel(key, change ? g.token : (gg.token || '')); };
+            if (saved) return screen('ذخیره شد', 'فایل در گیت‌هاب ثبت شد. چند دقیقه بعد (بعد از به‌روز شدن سایت) با همین نام‌کاربری و رمز وارد می‌شوید.', [], 'ورود به پنل', cont);
+            var dl = E('button', { className: 'btn', type: 'button', text: 'دانلود auth.js', onclick: function () { E('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/javascript' })), download: 'auth.js' }).click(); } });
+            screen('تقریباً تمام شد', 'فایل auth.js را دانلود و در پوشهٔ admin سایت جایگزین کنید؛ تا آن موقع رمز فعال نمی‌شود.', [], 'ورود به پنل', cont, dl);
+          };
+          if (gg.owner && gg.repo && gg.token) return ghPut(gg, 'admin/auth.js', text).then(function () { done(true); }, function () { done(false); });
+          done(false);
+        });
+      });
+    });
+  }
+  function login() {
+    var A = window.NEX_AUTH;
+    screen('ورود به پنل نکس‌استودیو', null, [['user', 'نام کاربری', 'text', 'username'], ['pass', 'رمز عبور', 'password', 'current-password']], 'ورود', function (v, err, btn) {
+      var lock = JSON.parse(localStorage.getItem(LK) || '{}');
+      if (lock.until > Date.now()) return err.textContent = 'تلاش ناموفق زیاد بود. چند دقیقه بعد امتحان کنید.';
+      btn.disabled = true; btn.textContent = 'در حال بررسی…';
+      derive(v.pass, A.salt, 'auth').then(function (hh) {
+        if (hex(hh) === A.hash && v.user.trim() === A.user) {
+          localStorage.removeItem(LK);
+          return derive(v.pass, A.salt, 'enc').then(aesKey).then(function (key) { return unlock(key).then(function () { openPanel(key); }); });
+        }
+        var n = (lock.n || 0) + 1; localStorage.setItem(LK, JSON.stringify(n >= 5 ? { n: 0, until: Date.now() + 600000 } : { n: n }));
+        err.textContent = 'نام کاربری یا رمز اشتباه است.'; btn.disabled = false; btn.textContent = 'ورود';
+      });
+    });
+  }
+  function openPanel(key, tok) {
+    root.innerHTML = '';
+    var stored = JSON.parse(localStorage.getItem(GHK) || '{}');
+    if (tok !== undefined) return panel(key, tok);
+    if (stored.enc) return decText(key, stored.enc).then(function (t) { panel(key, t); }, function () { panel(key, ''); });
+    panel(key, stored.token || '');
+  }
+  function boot() {
+    if (!window.crypto || !crypto.subtle) return root.appendChild(E('div', { className: 'box' }, E('p', { text: 'مرورگر شما از رمزنگاری پشتیبانی نمی‌کند یا صفحه روی HTTPS نیست.' })));
+    var A = window.NEX_AUTH, k = sessionStorage.getItem(AK), t = +sessionStorage.getItem(AT) || 0;
+    if (A && A.hash) { if (k && t > Date.now()) return aesKey(unb64(k)).then(function (key) { openPanel(key); }, login); return login(); }
+    setupScreen(false);
+  }
+
+  function panel(encKey, tok) {
+  var KEY = 'nex_draft', GHK = 'nex_gh', MAX = 95 * 1024 * 1024;
+  var data = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(window.NEX_DATA));
+  data.footer = data.footer || {}; data.contact = data.contact || {}; data.home = data.home || [];
+  var gh = JSON.parse(localStorage.getItem(GHK) || '{}'), previews = {}, openId = null, app = document.getElementById('app');
+  if (!gh.owner && /\.github\.io$/.test(location.hostname)) {
+    gh.owner = location.hostname.split('.')[0];
+    var parts = location.pathname.split('/').filter(Boolean), i = parts.indexOf('admin');
+    gh.repo = i > 0 ? parts[0] : location.hostname;
+  }
+  gh.token = tok || ''; delete gh.enc; ghRef = gh;
+  gh.branch = gh.branch || 'main';
+
+  function h(tag, p) {
+    var e = document.createElement(tag); p = p || {};
+    Object.keys(p).forEach(function (k) { if (k === 'text') e.textContent = p[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), p[k]); else if (k in e) e[k] = p[k]; else e.setAttribute(k, p[k]); });
+    [].slice.call(arguments, 2).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function toast(m, bad) { var t = document.getElementById('toast'); t.textContent = m; t.className = bad ? 'bad' : ''; clearTimeout(toast.t); toast.t = setTimeout(function () { t.textContent = ''; }, 4500); }
+  var draft = function () { localStorage.setItem(KEY, JSON.stringify(data)); };
+  var saveGh = function () { var c = JSON.parse(JSON.stringify(gh)); delete c.token; delete c.enc; if (gh.token) encText(encKey, gh.token).then(function (e) { c.enc = e; localStorage.setItem(GHK, JSON.stringify(c)); }); else localStorage.setItem(GHK, JSON.stringify(c)); };
+  var uid = function () { return Math.random().toString(16).slice(2, 10); };
+  var isUrl = function (u) { return /^(https?:|data:|blob:)/i.test(u); };
+  var src = function (u) { return previews[u] || (isUrl(u) ? u : '../' + u); };
+  var isImg = function (u) { return /\.(jpe?g|png|gif|webp|svg)(\?|$)/i.test(u) || /^assets\//.test(u); };
+
+  function field(label, obj, key, o) {
+    o = o || {};
+    var i = h(o.area ? 'textarea' : 'input', { value: obj[key] || '', placeholder: o.ph || '', oninput: function () { obj[key] = i.value; draft(); } });
+    if (o.ltr) i.className = 'ltr'; else if (o.area) i.className = 'fa';
+    return h('label', { text: label }, i);
+  }
+
+  /* ---- upload from the user's computer into the GitHub repo ---- */
+  function api(path, opt) {
+    opt = opt || {}; opt.headers = { Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github+json' };
+    return fetch('https://api.github.com/repos/' + encodeURIComponent(gh.owner) + '/' + encodeURIComponent(gh.repo) + '/contents/' + path, opt);
+  }
+  function upload(file, done) {
+    if (!gh.owner || !gh.repo || !gh.token) return toast('برای آپلود از سیستم، اول بالای صفحه اتصال گیت‌هاب را تنظیم کنید (یا لینک بدهید).', true);
+    if (file.size > MAX) return toast('این فایل بزرگ‌تر از ۹۵ مگابایت است و گیت‌هاب نمی‌پذیرد. آن را جای دیگری آپلود و «لینک» بدهید.', true);
+    toast('در حال آپلود «' + file.name + '» …');
+    var ext = (/\.([a-z0-9]{1,8})$/i.exec(file.name) || [, 'bin'])[1].toLowerCase(), name = 'uploads/' + uid() + uid() + '.' + ext, fr = new FileReader();
+    fr.onload = function () {
+      api(name, { method: 'PUT', body: JSON.stringify({ message: 'upload ' + name, branch: gh.branch, content: String(fr.result).split(',')[1] }) })
+        .then(function (r) { if (!r.ok) return Promise.reject(r.status); previews[name] = URL.createObjectURL(file); toast('آپلود شد. (چند دقیقه بعد روی سایت دیده می‌شود)'); done(name); })
+        .catch(function (e) { toast('آپلود ناموفق بود (' + e + '). توکن و مشخصات مخزن را بررسی کنید.', true); });
+    };
+    fr.readAsDataURL(file);
+  }
+  function picker(accept, multiple, cb) {
+    var f = h('input', { type: 'file', accept: accept, multiple: !!multiple, style: 'display:none', onchange: function () { [].slice.call(f.files).forEach(function (x) { upload(x, cb); }); f.remove(); } });
+    document.body.appendChild(f); f.click();
+  }
+
+  /* ---- one row: preview + link + upload ---- */
+  function preview(u, kind) {
+    if (!u) return null;
+    if (kind === 'video') return /\.(mp4|webm)$/i.test(u) ? h('video', { src: src(u), muted: true }) : null;
+    if (kind === 'file') return null;
+    return isImg(u) || previews[u] ? h('img', { src: src(u), alt: '' }) : null;
+  }
+  function row(o) { // o: {get,set,kind,accept,label,del,labelObj}
+    var r = h('div', { className: 'fr' }), pv = preview(o.get(), o.kind);
+    if (pv) r.appendChild(pv);
+    if (o.labelObj) r.appendChild(h('input', { className: 'lb', value: o.labelObj.label || '', placeholder: 'عنوان دکمه', oninput: function (e) { o.labelObj.label = e.target.value; draft(); } }));
+    var i = h('input', { className: 'ltr', value: o.get(), placeholder: o.ph || 'لینک یا مسیر فایل', oninput: function () { o.set(i.value); draft(); } });
+    r.appendChild(i);
+    r.appendChild(h('button', { className: 'btn', text: 'از سیستم', onclick: function () { picker(o.accept, false, function (p) { o.set(p); draft(); o.redraw(); }); } }));
+    if (o.del) r.appendChild(h('button', { className: 'btn danger', text: '✕', title: 'حذف', onclick: o.del }));
+    return r;
+  }
+  function list(title, g, key, kind, accept, ph) {
+    var wrap = h('div', { className: 'stack' }), box = h('div', { className: 'list' });
+    function redraw() {
+      box.innerHTML = '';
+      g[key].forEach(function (it, n) {
+        var dl = kind === 'file';
+        box.appendChild(row({ get: function () { return dl ? it.url : it; }, set: function (v) { if (dl) it.url = v; else g[key][n] = v; }, kind: kind, accept: accept, ph: ph, labelObj: dl ? it : null, redraw: redraw,
+          del: function () { g[key].splice(n, 1); draft(); redraw(); } }));
+      });
+    }
+    redraw();
+    var add = function (v) { g[key].push(kind === 'file' ? { label: 'دانلود', url: v } : v); draft(); redraw(); };
+    wrap.appendChild(h('div', { className: 'sec', text: title }));
+    wrap.appendChild(box);
+    wrap.appendChild(h('div', { className: 'btns' },
+      h('button', { className: 'btn', text: '+ از سیستم', onclick: function () { picker(accept, true, add); } }),
+      h('button', { className: 'btn', text: '+ لینک', onclick: function () { add(''); } })));
+    return wrap;
+  }
+
+  function render() {
+    app.innerHTML = '';
+    app.appendChild(h('div', { className: 'head' }, h('h1', { text: 'پنل نکس‌استودیو' }), h('span', { className: 'btns' }, h('a', { className: 'btn', href: '../index.html', target: '_blank', text: 'مشاهدهٔ سایت' }), h('button', { className: 'btn', text: 'تغییر رمز', onclick: function () { setupScreen(true); } }), h('button', { className: 'btn danger', text: 'خروج', onclick: logout }))));
+
+    /* GitHub connection */
+    var token = h('input', { type: 'password', className: 'ltr', value: gh.token || '', placeholder: 'github_pat_...', oninput: function () { gh.token = token.value.trim(); saveGh(); } });
+    var gi = function (label, k) { return h('label', { text: label }, h('input', { className: 'ltr', value: gh[k] || '', oninput: function (e) { gh[k] = e.target.value.trim(); saveGh(); } })); };
+    app.appendChild(h('details', { className: 'gm', open: !gh.token }, h('summary', {}, h('span', { text: 'اتصال به گیت‌هاب (برای انتشار و آپلود از سیستم)' })),
+      h('div', { className: 'stack' },
+        h('p', { className: 'hint', text: 'در گیت‌هاب: Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate. فقط همین یک مخزن را انتخاب کنید و دسترسی «Contents: Read and write» بدهید. توکن فقط در همین مرورگر ذخیره می‌شود؛ روی کامپیوتر دیگران وارد نکنید.' }),
+        h('div', { className: 'row2' }, gi('نام‌کاربری گیت‌هاب', 'owner'), gi('نام مخزن', 'repo'), gi('شاخه', 'branch'), h('label', { text: 'توکن' }, token)),
+        h('button', { className: 'btn', text: 'تست اتصال', onclick: function () {
+          fetch('https://api.github.com/repos/' + encodeURIComponent(gh.owner) + '/' + encodeURIComponent(gh.repo), { headers: { Authorization: 'Bearer ' + gh.token } })
+            .then(function (r) { r.ok ? toast('اتصال برقرار است.') : toast('اتصال ناموفق (' + r.status + ').', true); }).catch(function () { toast('اتصال ناموفق.', true); });
+        } }))));
+
+    /* home picks */
+    var picks = h('div', { className: 'list' });
+    var ordered = data.home.map(function (id) { return data.games.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean).concat(data.games.filter(function (g) { return data.home.indexOf(g.id) < 0; }));
+    ordered.forEach(function (g) {
+      var on = data.home.indexOf(g.id) > -1, cb = h('input', { type: 'checkbox', checked: on, onchange: function () {
+        if (cb.checked && data.home.length >= 3) { cb.checked = false; return toast('حداکثر سه بازی در صفحهٔ اصلی جا می‌شود.', true); }
+        data.home = cb.checked ? data.home.concat(g.id) : data.home.filter(function (x) { return x !== g.id; }); draft(); render();
+      } });
+      var mv = function (d) { var n = data.home.indexOf(g.id), m = n + d; if (m < 0 || m >= data.home.length) return; data.home.splice(m, 0, data.home.splice(n, 1)[0]); draft(); render(); };
+      picks.appendChild(h('label', { className: 'pick' }, cb, h('img', { src: src(g.cover || ''), alt: '' }), g.name || '(بدون نام)',
+        on ? h('span', { className: 'up' }, h('button', { className: 'btn', type: 'button', text: '→', title: 'جلوتر', onclick: function (e) { e.preventDefault(); mv(-1); } }), h('button', { className: 'btn', type: 'button', text: '←', title: 'عقب‌تر', onclick: function (e) { e.preventDefault(); mv(1); } })) : null));
+    });
+    app.appendChild(h('section', { className: 'box' }, h('h2', { text: 'بازی‌های ما (نمایش در صفحهٔ اصلی)' }),
+      h('p', { className: 'hint', text: 'تیک بزنید کدام بازی‌ها در بخش «بازی‌های ما» صفحهٔ اصلی بیایند (حداکثر ۳). با فلش‌ها ترتیب را عوض کنید. صفحهٔ «بازی‌ها» همیشه همهٔ بازی‌ها را نشان می‌دهد.' }), picks));
+
+    /* games */
+    var gbox = h('section', { className: 'box' }, h('div', { className: 'head' }, h('h2', { text: 'بازی‌ها' }), h('button', { className: 'btn primary', text: '+ بازی جدید', onclick: function () {
+      var g = { id: uid(), name: 'بازی جدید', short: '', desc: '', cover: '', images: [], videos: [], downloads: [] }; data.games.unshift(g); openId = g.id; draft(); render();
+    } })));
+    data.games.forEach(function (g) {
+      g.images = g.images || []; g.videos = g.videos || []; g.downloads = g.downloads || [];
+      var cover = h('div', { className: 'stack' }, h('div', { className: 'sec', text: 'عکس اصلی بازی (کاور)' }));
+      cover.appendChild(row({ get: function () { return g.cover || ''; }, set: function (v) { g.cover = v; }, kind: 'image', accept: 'image/*', redraw: render }));
+      var d = h('details', { className: 'gm', open: g.id === openId, ontoggle: function () { if (d.open) openId = g.id; } }, h('summary', {}, h('span', { text: g.name || '(بدون نام)' })),
+        h('div', { className: 'stack' },
+          field('نام بازی', g, 'name'), field('توضیح کوتاه (زیر اسم در کارت)', g, 'short'), field('توضیحات کامل', g, 'desc', { area: true }), cover,
+          list('تصاویر گالری', g, 'images', 'image', 'image/*', 'لینک عکس یا مسیر فایل'),
+          list('ویدیوها (لینک یوتیوب/آپارات یا فایل mp4)', g, 'videos', 'video', 'video/mp4,video/webm', 'https://youtu.be/...'),
+          list('فایل‌های دانلود', g, 'downloads', 'file', '', 'لینک دانلود یا فایل'),
+          h('button', { className: 'btn danger', text: 'حذف این بازی', onclick: function () { if (confirm('«' + g.name + '» حذف شود؟')) { data.games = data.games.filter(function (x) { return x !== g; }); data.home = data.home.filter(function (x) { return x !== g.id; }); draft(); render(); } } })));
+      gbox.appendChild(d);
+    });
+    app.appendChild(gbox);
+
+    /* contact + footer */
+    app.appendChild(h('section', { className: 'box' }, h('h2', { text: 'تماس با ما' }),
+      h('div', { className: 'row2' }, field('کانال تلگرام پشتیبانی', data.contact, 'telegram', { ltr: 1, ph: 'https://t.me/...' }), field('جیمیل', data.contact, 'email', { ltr: 1, ph: 'name@gmail.com' }))));
+    app.appendChild(h('section', { className: 'box' }, h('h2', { text: 'فوتر و آیکون‌های «با ما در ارتباط باشید»' }),
+      h('p', { className: 'hint', text: 'لینک هر آیکون را بگذارید؛ همین لینک‌ها بالای سایت هم استفاده می‌شوند. آیکونِ بدون لینک کم‌رنگ و بدون کلیک می‌ماند.' }),
+      h('div', { className: 'row2' }, field('تلگرام', data.footer, 'telegram', { ltr: 1, ph: 'https://t.me/...' }), field('یوتیوب', data.footer, 'youtube', { ltr: 1, ph: 'https://youtube.com/@...' }), field('گیت‌هاب', data.footer, 'github', { ltr: 1, ph: 'https://github.com/...' })),
+      h('div', { className: 'row2' }, field('متن کنار آیکون‌ها', data.footer, 'label'), field('متن کپی‌رایت', data.footer, 'copy'))));
+
+    /* publish bar */
+    var out = function () { return '/* محتوای سایت را اینجا ویرایش کنید */\nwindow.NEX_DATA = ' + JSON.stringify(data, null, 2) + ';\n'; };
+    var pub = h('button', { className: 'btn primary', text: 'انتشار تغییرات', onclick: function () {
+      if (!gh.owner || !gh.repo || !gh.token) return toast('اول اتصال گیت‌هاب را تنظیم کنید (یا «دانلود data.js» را بزنید).', true);
+      var bad = data.games.filter(function (g) { return !g.name || !g.cover; })[0];
+      if (bad) return toast('بازی «' + (bad.name || 'بدون نام') + '» نام یا عکس اصلی ندارد.', true);
+      pub.disabled = true;
+      api('data.js?ref=' + encodeURIComponent(gh.branch)).then(function (r) { return r.ok ? r.json() : r.status === 404 ? {} : Promise.reject(r.status); }).then(function (cur) {
+        return api('data.js', { method: 'PUT', body: JSON.stringify({ message: 'update data.js from panel', branch: gh.branch, sha: cur.sha, content: btoa(unescape(encodeURIComponent(out()))) }) });
+      }).then(function (r) { if (!r.ok) return Promise.reject(r.status); toast('منتشر شد. چند دقیقه بعد در سایت دیده می‌شود.'); })
+        .catch(function (e) { toast('انتشار ناموفق بود (' + e + '). مشخصات و توکن را بررسی کنید.', true); }).then(function () { pub.disabled = false; });
+    } });
+    app.appendChild(h('div', { className: 'bar' }, pub,
+      h('button', { className: 'btn', text: 'دانلود data.js', onclick: function () { h('a', { href: URL.createObjectURL(new Blob([out()], { type: 'text/javascript' })), download: 'data.js' }).click(); } }),
+      h('button', { className: 'btn danger', text: 'برگرداندن به نسخهٔ سایت', onclick: function () { if (confirm('تغییرات منتشرنشده پاک شود؟')) { localStorage.removeItem(KEY); location.reload(); } } })));
+  }
+  saveGh();
+  render();
+  }
+  boot();
+})();
