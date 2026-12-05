@@ -85,7 +85,7 @@
   var KEY = 'nex_draft', GHK = 'nex_gh', MAX = 95 * 1024 * 1024;
   var data = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(window.NEX_DATA));
   data.footer = data.footer || {}; data.contact = data.contact || {}; data.home = data.home || [];
-  var gh = JSON.parse(localStorage.getItem(GHK) || '{}'), previews = {}, openId = null, app = document.getElementById('app');
+  var gh = JSON.parse(localStorage.getItem(GHK) || '{}'), previews = {}, openId = null, openTab = 'general', app = document.getElementById('app');
   if (!gh.owner && /\.github\.io$/.test(location.hostname)) {
     gh.owner = location.hostname.split('.')[0];
     var parts = location.pathname.split('/').filter(Boolean), i = parts.indexOf('admin');
@@ -113,6 +113,39 @@
     var i = h(o.area ? 'textarea' : 'input', { value: obj[key] || '', placeholder: o.ph || '', oninput: function () { obj[key] = i.value; draft(); } });
     if (o.ltr) i.className = 'ltr'; else if (o.area) i.className = 'fa';
     return h('label', { text: label }, i);
+  }
+  function selectField(label, obj, key, options, o) {
+    o = o || {};
+    var sel = h('select', { value: obj[key] || '', onchange: function () { obj[key] = sel.value; draft(); } });
+    options.forEach(function (opt) { sel.appendChild(h('option', { value: opt.value, text: opt.label })); });
+    if (o.ltr) sel.className = 'ltr';
+    return h('label', { text: label }, sel);
+  }
+  function checkboxGroup(label, obj, key, options) {
+    var wrap = h('label', { text: label, className: 'checkbox-group' });
+    var current = obj[key] || [];
+    options.forEach(function (opt) {
+      var cb = h('input', { type: 'checkbox', value: opt.value, checked: current.indexOf(opt.value) > -1, onchange: function () {
+        obj[key] = Array.from(wrap.querySelectorAll('input:checked')).map(function (x) { return x.value; });
+        draft();
+      } });
+      wrap.appendChild(h('span', { className: 'chk-item' }, cb, opt.label));
+    });
+    return wrap;
+  }
+  function objectFields(label, obj, fields) {
+    var wrap = h('div', { className: 'stack' });
+    wrap.appendChild(h('div', { className: 'sec', text: label }));
+    fields.forEach(function (f) {
+      if (f.type === 'select') {
+        wrap.appendChild(selectField(f.label, obj, f.key, f.options, f.opts));
+      } else if (f.type === 'checkbox') {
+        wrap.appendChild(checkboxGroup(f.label, obj, f.key, f.options));
+      } else {
+        wrap.appendChild(field(f.label, obj, f.key, f.opts));
+      }
+    });
+    return wrap;
   }
 
   /* ---- upload from the user's computer into the GitHub repo ---- */
@@ -174,6 +207,15 @@
     return wrap;
   }
 
+  function tabs(tabsArr, active, onChange) {
+    var bar = h('div', { className: 'tabs-bar' });
+    tabsArr.forEach(function (t) {
+      var btn = h('button', { className: 'tab' + (t.id === active ? ' active' : ''), text: t.label, onclick: function () { onChange(t.id); } });
+      bar.appendChild(btn);
+    });
+    return bar;
+  }
+
   function render() {
     app.innerHTML = '';
     app.appendChild(h('div', { className: 'head' }, h('h1', { text: 'پنل نکس‌استودیو' }), h('span', { className: 'btns' }, h('a', { className: 'btn', href: '../index.html', target: '_blank', text: 'مشاهدهٔ سایت' }), h('button', { className: 'btn', text: 'تغییر رمز', onclick: function () { setupScreen(true); } }), h('button', { className: 'btn danger', text: 'خروج', onclick: logout }))));
@@ -207,19 +249,119 @@
 
     /* games */
     var gbox = h('section', { className: 'box' }, h('div', { className: 'head' }, h('h2', { text: 'بازی‌ها' }), h('button', { className: 'btn primary', text: '+ بازی جدید', onclick: function () {
-      var g = { id: uid(), name: 'بازی جدید', short: '', desc: '', cover: '', images: [], videos: [], downloads: [] }; data.games.unshift(g); openId = g.id; draft(); render();
+      var g = { id: uid(), name: 'بازی جدید', short: '', desc: '', cover: '', images: [], videos: [], downloads: [],
+        specs: { genre: '', platforms: [], engine: '', releaseDate: '', developer: 'NexStudio', publisher: '', players: '', languages: [] },
+        requirements: { minimum: { os: '', cpu: '', ram: '', gpu: '', storage: '', notes: '' }, recommended: { os: '', cpu: '', ram: '', gpu: '', storage: '', notes: '' } },
+        links: { steam: '', itch: '', website: '', discord: '' }
+      }; data.games.unshift(g); openId = g.id; openTab = 'general'; draft(); render();
     } })));
     data.games.forEach(function (g) {
       g.images = g.images || []; g.videos = g.videos || []; g.downloads = g.downloads || [];
+      g.specs = g.specs || { genre: '', platforms: [], engine: '', releaseDate: '', developer: 'NexStudio', publisher: '', players: '', languages: [] };
+      g.requirements = g.requirements || { minimum: { os: '', cpu: '', ram: '', gpu: '', storage: '', notes: '' }, recommended: { os: '', cpu: '', ram: '', gpu: '', storage: '', notes: '' } };
+      g.links = g.links || { steam: '', itch: '', website: '', discord: '' };
+
       var cover = h('div', { className: 'stack' }, h('div', { className: 'sec', text: 'عکس اصلی بازی (کاور)' }));
       cover.appendChild(row({ get: function () { return g.cover || ''; }, set: function (v) { g.cover = v; }, kind: 'image', accept: 'image/*', redraw: render }));
-      var d = h('details', { className: 'gm', open: g.id === openId, ontoggle: function () { if (d.open) openId = g.id; } }, h('summary', {}, h('span', { text: g.name || '(بدون نام)' })),
-        h('div', { className: 'stack' },
-          field('نام بازی', g, 'name'), field('توضیح کوتاه (زیر اسم در کارت)', g, 'short'), field('توضیحات کامل', g, 'desc', { area: true }), cover,
+
+      var tabLabels = [
+        { id: 'general', label: 'اطلاعات اصلی' },
+        { id: 'specs', label: 'مشخصات فنی' },
+        { id: 'requirements', label: 'نیازمندی‌ها' },
+        { id: 'links', label: 'لینک‌ها' },
+        { id: 'media', label: 'مدیا' }
+      ];
+
+      // Build tab content based on active tab
+      var tabContent = null;
+      if (openTab === 'general') {
+        tabContent = h('div', { className: 'stack' },
+          field('نام بازی', g, 'name'),
+          field('توضیح کوتاه (زیر اسم در کارت)', g, 'short'),
+          field('توضیحات کامل', g, 'desc', { area: true }),
+          cover
+        );
+      } else if (openTab === 'specs') {
+        tabContent = h('div', { className: 'stack' },
+          objectFields('مشخصات بازی', g.specs, [
+            { type: 'text', label: 'ژانر', key: 'genre', opts: { ph: 'مثال: ماجراجویی / اکشن / RPG' } },
+            { type: 'select', label: 'پلتفرم‌ها', key: 'platforms', options: [
+              { value: 'Windows', label: 'Windows' },
+              { value: 'macOS', label: 'macOS' },
+              { value: 'Linux', label: 'Linux' },
+              { value: 'Steam Deck', label: 'Steam Deck' },
+              { value: 'PlayStation 5', label: 'PlayStation 5' },
+              { value: 'Xbox Series X/S', label: 'Xbox Series X/S' },
+              { value: 'Nintendo Switch', label: 'Nintendo Switch' },
+              { value: 'Android', label: 'Android' },
+              { value: 'iOS', label: 'iOS' },
+              { value: 'Web', label: 'Web (Browser)' }
+            ], opts: { multiple: true } },
+            { type: 'text', label: 'موتور بازی', key: 'engine', opts: { ph: 'مثال: Unity, Unreal Engine 5, Godot' } },
+            { type: 'text', label: 'تاریخ انتشار', key: 'releaseDate', opts: { ph: 'مثال: ۱۴۰۳، Q2 2025، به‌زودی' } },
+            { type: 'text', label: 'توسعه‌دهنده', key: 'developer', opts: { ph: 'NexStudio' } },
+            { type: 'text', label: 'ناشر', key: 'publisher', opts: { ph: 'NexStudio' } },
+            { type: 'text', label: 'تعداد بازیکنان', key: 'players', opts: { ph: 'تک‌بازی، مولتی‌پلیر، Coop' } },
+            { type: 'checkbox', label: 'زبان‌های پشتیبانی شده', key: 'languages', options: [
+              { value: 'فارسی', label: 'فارسی' },
+              { value: 'English', label: 'English' },
+              { value: 'العربية', label: 'العربية' },
+              { value: 'Türkçe', label: 'Türkçe' },
+              { value: 'Русский', label: 'Русский' },
+              { value: '中文', label: '中文' },
+              { value: '日本語', label: '日本語' },
+              { value: '한국어', label: '한국어' },
+              { value: 'Español', label: 'Español' },
+              { value: 'Français', label: 'Français' },
+              { value: 'Deutsch', label: 'Deutsch' },
+              { value: 'Português', label: 'Português' }
+            ] }
+          ])
+        );
+      } else if (openTab === 'requirements') {
+        tabContent = h('div', { className: 'stack' },
+          h('div', { className: 'sec', text: 'حداقل سیستم مورد نیاز' }),
+          objectFields('', g.requirements.minimum, [
+            { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 10 64-bit' } },
+            { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'Intel Core i5-8400 / AMD Ryzen 5 2600' } },
+            { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '12 GB RAM' } },
+            { type: 'text', label: 'کارت گرافیک (GPU)', key: 'gpu', opts: { ph: 'NVIDIA GTX 1060 6GB / AMD RX 580 8GB' } },
+            { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '25 GB فضای آزاد' } },
+            { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'DirectX 12، تنظیمات متوسط در 1080p/30fps' } }
+          ]),
+          h('div', { className: 'sec', text: 'سیستم پیشنهادی' }),
+          objectFields('', g.requirements.recommended, [
+            { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 11 64-bit' } },
+            { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'Intel Core i7-10700K / AMD Ryzen 7 5800X' } },
+            { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '16 GB RAM' } },
+            { type: 'text', label: 'کارت گرافیک (GPU)', key: 'gpu', opts: { ph: 'NVIDIA RTX 3070 8GB / AMD RX 6800 XT 16GB' } },
+            { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '25 GB فضای آزاد (NVMe SSD)' } },
+            { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'DirectX 12 Ultimate، Ray Tracing، کیفیت عالی در 1440p/60fps' } }
+          ])
+        );
+      } else if (openTab === 'links') {
+        tabContent = h('div', { className: 'stack' },
+          objectFields('لینک‌های رسمی بازی', g.links, [
+            { type: 'text', label: 'Steam', key: 'steam', opts: { ltr: 1, ph: 'https://store.steampowered.com/app/...' } },
+            { type: 'text', label: 'itch.io', key: 'itch', opts: { ltr: 1, ph: 'https://username.itch.io/gamename' } },
+            { type: 'text', label: 'وب‌سایت رسمی', key: 'website', opts: { ltr: 1, ph: 'https://example.com' } },
+            { type: 'text', label: 'Discord', key: 'discord', opts: { ltr: 1, ph: 'https://discord.gg/...' } }
+          ])
+        );
+      } else if (openTab === 'media') {
+        tabContent = h('div', { className: 'stack' },
           list('تصاویر گالری', g, 'images', 'image', 'image/*', 'لینک عکس یا مسیر فایل'),
           list('ویدیوها (لینک یوتیوب/آپارات یا فایل mp4)', g, 'videos', 'video', 'video/mp4,video/webm', 'https://youtu.be/...'),
-          list('فایل‌های دانلود', g, 'downloads', 'file', '', 'لینک دانلود یا فایل'),
-          h('button', { className: 'btn danger', text: 'حذف این بازی', onclick: function () { if (confirm('«' + g.name + '» حذف شود؟')) { data.games = data.games.filter(function (x) { return x !== g; }); data.home = data.home.filter(function (x) { return x !== g.id; }); draft(); render(); } } })));
+          list('فایل‌های دانلود', g, 'downloads', 'file', '', 'لینک دانلود یا فایل (برای coming-soon بنویسید coming-soon)')
+        );
+      }
+
+      var d = h('details', { className: 'gm', open: g.id === openId, ontoggle: function () { if (d.open) openId = g.id; } }, h('summary', {}, h('span', { text: g.name || '(بدون نام)' })),
+        h('div', { className: 'stack' },
+          tabs(tabLabels, openTab, function (t) { openTab = t; render(); }),
+          tabContent,
+          h('button', { className: 'btn danger', text: 'حذف این بازی', onclick: function () { if (confirm('«' + g.name + '» حذف شود؟')) { data.games = data.games.filter(function (x) { return x !== g; }); data.home = data.home.filter(function (x) { return x !== g.id; }); draft(); render(); } } })
+        ));
       gbox.appendChild(d);
     });
     app.appendChild(gbox);

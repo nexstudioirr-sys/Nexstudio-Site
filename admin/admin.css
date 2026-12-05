@@ -7,12 +7,12 @@ a{color:var(--accent)}
 h1{font-size:24px;font-weight:900}
 h2{font-size:17px}
 .muted{color:var(--muted);font-size:13px}
-input,textarea{width:100%;background:#fff8f0;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
-input,textarea{transition:box-shadow .2s,border-color .2s}
-input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #412a1e26}
+input,textarea,select{width:100%;background:#fff8f0;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+input,textarea,select{transition:box-shadow .2s,border-color .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #412a1e26}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 label{display:block;font-weight:500;font-size:13px;color:var(--muted)}
-label input,label textarea{margin-top:6px;color:var(--text);font-size:15px}
+label input,label textarea,label select{margin-top:6px;color:var(--text);font-size:15px}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.6em;border:0;background:var(--raise);color:var(--text);border-radius:99px;padding:.7em 1.5em;font:700 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;text-decoration:none;transition:transform .25s var(--ease),box-shadow .25s,background .2s}
 .btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px #3a201033}
 .btn:active{transform:translateY(0) scale(.97)}
@@ -104,3 +104,18 @@ details.gm .stack{margin-top:14px}
 .ok{color:#2f6b3a;font-weight:700}
 .up{margin-inline-start:auto;display:flex;gap:4px}
 .up button{width:34px;height:34px;padding:0}
+
+/* Tabs */
+.tabs-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:1px solid var(--line);color:var(--muted);padding:.5em 1.2em;border-radius:99px;font:500 13px Vazirmatn,Tahoma,sans-serif;cursor:pointer;transition:all .2s var(--ease)}
+.tab:hover{background:var(--raise);color:var(--text);border-color:var(--accent)}
+.tab.active{background:var(--accent);color:var(--on);border-color:var(--accent)}
+
+/* Checkbox group */
+.checkbox-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chk-item{display:flex;align-items:center;gap:6px;background:var(--raise);padding:.4em .8em;border-radius:99px;font-size:13px;cursor:pointer;transition:all .2s}
+.chk-item:hover{background:#e0c4a0}
+.chk-item input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+
+/* Select multiple hint */
+select[multiple]{min-height:100px}
