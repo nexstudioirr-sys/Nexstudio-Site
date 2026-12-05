@@ -102,8 +102,10 @@
     [].slice.call(arguments, 2).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+  // Parse NEX_ICONS string into a document fragment for querying symbols
+  var iconsDoc = new DOMParser().parseFromString(window.NEX_ICONS || '', 'image/svg+xml');
   function icon(name) {
-    var sym = window.NEX_ICONS && window.NEX_ICONS.querySelector('#' + name);
+    var sym = iconsDoc && iconsDoc.querySelector('#' + name);
     return sym ? '<svg class="ico" aria-hidden="true"><use href="#' + name + '"></use></svg>' : '';
   }
   function toast(m, bad) { var t = document.getElementById('toast'); t.textContent = m; t.className = bad ? 'bad' : ''; clearTimeout(toast.t); toast.t = setTimeout(function () { t.textContent = ''; }, 4500); }
