@@ -381,7 +381,11 @@
       h('div', { className: 'row2' }, field('متن کنار آیکون‌ها', data.footer, 'label'), field('متن کپی‌رایت', data.footer, 'copy'))));
 
     /* publish bar */
-    var out = function () { return '/* محتوای سایت را اینجا ویرایش کنید */\nwindow.NEX_DATA = ' + JSON.stringify(data, null, 2) + ';\n'; };
+    var out = function () {
+      var d = JSON.parse(JSON.stringify(data));
+      d.version = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      return '/* محتوای سایت را اینجا ویرایش کنید */\nwindow.NEX_DATA = ' + JSON.stringify(d, null, 2) + ';\n';
+    };
     var pub = h('button', { className: 'btn primary', text: 'انتشار تغییرات', onclick: function () {
       if (!gh.owner || !gh.repo || !gh.token) return toast('اول اتصال گیت‌هاب را تنظیم کنید (یا «دانلود data.js» را بزنید).', true);
       var bad = data.games.filter(function (g) { return !g.name || !g.cover; })[0];
