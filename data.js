@@ -59,16 +59,14 @@ window.NEX_DATA = {
       }
     }
   ],
-  "home": [
-    "66335997"
-  ],
+  "home": [],
   "contact": {
     "telegram": "https://t.me/Nexstudiodev",
     "email": ""
   },
   "footer": {
     "label": "با ما در ارتباط باشید:",
-    "copy": "© ۱۴۰۳ NexStudio — تمامی حقوق محفوظ است.",
+    "copy": "© NexStudio1405 — تمامی حقوق محفوظ است.",
     "telegram": "https://t.me/Nexstudiodev",
     "youtube": "",
     "github": ""
