@@ -194,9 +194,7 @@ window.NEX_DATA = {
   ],
   "stats": {
     "passionText": "علاقه به بازی‌سازی و برنامه‌نویسی",
-    "teamCount": "+۱۰",
-    "gamesCount": "+۳",
-    "appsCount": "+۱"
+    "teamCount": "+۱۰"
   },
   "contact": {
     "telegram": "",

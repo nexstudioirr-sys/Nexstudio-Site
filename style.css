@@ -102,10 +102,10 @@ footer div{display:flex;align-items:center;gap:20px}
 @media(min-width:701px){
   html,body{overflow:hidden;height:100%}
   .page{width:var(--w,1672px);height:var(--h,941px);display:flex;flex-direction:column;overflow:hidden;background:url(assets/bg.jpg) 30% bottom/cover no-repeat}
-  main{flex:1;display:flex;flex-direction:column}
+  main{flex:1;display:flex;flex-direction:column;overflow:auto}
   .hero,.games,.apps{flex:none}
   .about{margin-top:auto;width:calc(100% - 134px)}
- footer{flex:none;background:var(--ink)}
+  footer{flex:none;background:var(--ink)}
 }
 body.g main>section,body.g footer{display:none!important}
 body.g header{position:static;padding-block:22px}

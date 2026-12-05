@@ -537,13 +537,10 @@
 
     /* stats config */
     var statsBox = h('section', { className: 'box' }, h('h2', { text: 'آمار و ارقام (صفحهٔ اصلی)' }),
+      h('p', { className: 'hint', text: 'تعداد بازی‌ها و برنامه‌ها به‌صورت خودکار از لیست‌ها محاسبه می‌شود.' }),
       h('div', { className: 'row2' },
         field('متن علاقه (مثل: علاقه به بازی‌سازی و برنامه‌نویسی)', data.stats, 'passionText', { ph: 'علاقه به بازی‌سازی و برنامه‌نویسی' }),
         field('تعداد اعضای تیم (مثل: +۱۰)', data.stats, 'teamCount', { ph: '+۱۰' })
-      ),
-      h('div', { className: 'row2' },
-        field('تعداد بازی‌های منتشر شده (مثل: +۳)', data.stats, 'gamesCount', { ph: '+۳' }),
-        field('تعداد برنامه‌های منتشر شده (مثل: +۱)', data.stats, 'appsCount', { ph: '+۱' })
       )
     );
     app.appendChild(statsBox);
