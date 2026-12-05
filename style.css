@@ -257,18 +257,29 @@ nav a:hover{transform:translateY(-2px)}
 
 /* ===== Game Page Panels: Specs, Requirements, Links ===== */
 .specs-panel{margin-top:32px}
-.specs-panel h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--soft);position:relative}
-.specs-panel h2::after{content:"";position:absolute;bottom:-2px;right:0;width:50px;height:3px;background:linear-gradient(90deg,var(--brown),#a2452f);border-radius:2px}
-.specs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.spec-item{background:linear-gradient(135deg,#fffbf5 0%,#fff8f0 100%);border:1px solid #f0e6db;border-radius:16px;padding:20px 24px;display:flex;align-items:flex-start;gap:16px;transition:all .3s var(--ease);position:relative;overflow:hidden}
+.specs-panel h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:24px;padding-bottom:14px;border-bottom:2px solid var(--soft);position:relative}
+.specs-panel h2::after{content:"";position:absolute;bottom:-2px;right:0;width:60px;height:3px;background:linear-gradient(90deg,var(--brown),#a2452f);border-radius:2px;box-shadow:0 2px 8px rgba(65,42,30,.3)}
+.specs-group{margin-bottom:24px}
+.specs-group:last-child{margin-bottom:0}
+.specs-group-title{display:flex;align-items:center;gap:8px;font-size:.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #f0e6db;position:relative}
+.specs-group-title::before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--brown),#a2452f);flex-shrink:0}
+.specs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.spec-item{background:linear-gradient(145deg,#fffef8 0%,#fff8f0 100%);border:1px solid #f0e6db;border-radius:16px;padding:18px 22px;display:flex;align-items:center;gap:16px;transition:all .3s var(--ease);position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(65,42,30,.04)}
 .spec-item::before{content:"";position:absolute;top:0;right:0;width:4px;height:100%;background:linear-gradient(180deg,var(--brown),#a2452f);opacity:0;transition:opacity .3s}
-.spec-item:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(65,42,30,.15);border-color:#e8dcc8}
+.spec-item:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(65,42,30,.12);border-color:#e8dcc8}
 .spec-item:hover::before{opacity:1}
-.spec-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;background:linear-gradient(135deg,var(--cream),var(--soft));border-radius:12px;color:var(--brown);font-size:1.5rem;flex-shrink:0;box-shadow:0 4px 12px rgba(65,42,30,.1);transition:transform .3s}
-.spec-item:hover .spec-icon{transform:scale(1.1) rotate(3deg)}
-.spec-content{flex:1;min-width:0}
-.spec-label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
-.spec-value{font-size:1rem;font-weight:500;color:var(--ink);line-height:1.6;word-break:break-word}
+.spec-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;background:linear-gradient(135deg,var(--cream),var(--soft));border-radius:14px;color:var(--brown);font-size:1.5rem;flex-shrink:0;box-shadow:0 4px 14px rgba(65,42,30,.1);transition:all .3s var(--ease);border:1px solid rgba(255,255,255,.5)}
+.spec-item:hover .spec-icon{transform:scale(1.08) rotate(2deg);box-shadow:0 6px 20px rgba(65,42,30,.15);background:linear-gradient(135deg,var(--brown),#a2452f);color:var(--cream);border-color:transparent}
+.spec-content{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.spec-label{font-size:.65rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;opacity:.85}
+.spec-value{font-size:.95rem;font-weight:600;color:var(--ink);line-height:1.45;word-break:break-word}
+
+/* Compact layout for when there are many specs */
+.specs-grid.compact{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.specs-grid.compact .spec-item{padding:14px 18px}
+.specs-grid.compact .spec-icon{width:44px;height:44px;font-size:1.25rem;border-radius:12px}
+.specs-grid.compact .spec-value{font-size:.88rem}
+.specs-grid.compact .spec-label{font-size:.6rem}
 
 .requirements-panel{margin-top:32px}
 .requirements-panel h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--soft);position:relative}

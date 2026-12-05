@@ -85,6 +85,8 @@
   var KEY = 'nex_draft', GHK = 'nex_gh', MAX = 95 * 1024 * 1024;
   var data = JSON.parse(localStorage.getItem(KEY) || 'null') || JSON.parse(JSON.stringify(window.NEX_DATA));
   data.footer = data.footer || {}; data.contact = data.contact || {}; data.home = data.home || [];
+  data.apps = data.apps || []; data.homeApps = data.homeApps || [];
+  data.stats = data.stats || { passionText: 'علاقه به بازی‌سازی و برنامه‌نویسی', teamCount: '+۱۰', gamesCount: '+۳', appsCount: '+۱' };
   var gh = JSON.parse(localStorage.getItem(GHK) || '{}'), previews = {}, openId = null, openTab = 'general', app = document.getElementById('app');
   if (!gh.owner && /\.github\.io$/.test(location.hostname)) {
     gh.owner = location.hostname.split('.')[0];
@@ -258,6 +260,21 @@
     app.appendChild(h('section', { className: 'box' }, h('h2', { text: 'بازی‌های ما (نمایش در صفحهٔ اصلی)' }),
       h('p', { className: 'hint', text: 'تیک بزنید کدام بازی‌ها در بخش «بازی‌های ما» صفحهٔ اصلی بیایند (حداکثر ۳). با فلش‌ها ترتیب را عوض کنید. صفحهٔ «بازی‌ها» همیشه همهٔ بازی‌ها را نشان می‌دهد.' }), picks));
 
+    /* home apps picks */
+    var appsPicks = h('div', { className: 'list' });
+    var orderedApps = data.homeApps.map(function (id) { return data.apps.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean).concat(data.apps.filter(function (g) { return data.homeApps.indexOf(g.id) < 0; }));
+    orderedApps.forEach(function (g) {
+      var on = data.homeApps.indexOf(g.id) > -1, cb = h('input', { type: 'checkbox', checked: on, onchange: function () {
+        if (cb.checked && data.homeApps.length >= 3) { cb.checked = false; return toast('حداکثر سه برنامه در صفحهٔ اصلی جا می‌شود.', true); }
+        data.homeApps = cb.checked ? data.homeApps.concat(g.id) : data.homeApps.filter(function (x) { return x !== g.id; }); draft(); render();
+      } });
+      var mv = function (d) { var n = data.homeApps.indexOf(g.id), m = n + d; if (m < 0 || m >= data.homeApps.length) return; data.homeApps.splice(m, 0, data.homeApps.splice(n, 1)[0]); draft(); render(); };
+      appsPicks.appendChild(h('label', { className: 'pick' }, cb, h('img', { src: src(g.cover || ''), alt: '' }), g.name || '(بدون نام)',
+        on ? h('span', { className: 'up' }, h('button', { className: 'btn', type: 'button', text: '→', title: 'جلوتر', onclick: function (e) { e.preventDefault(); mv(-1); } }), h('button', { className: 'btn', type: 'button', text: '←', title: 'عقب‌تر', onclick: function (e) { e.preventDefault(); mv(1); } })) : null));
+    });
+    app.appendChild(h('section', { className: 'box' }, h('h2', { text: 'برنامه‌های ما (نمایش در صفحهٔ اصلی)' }),
+      h('p', { className: 'hint', text: 'تیک بزنید کدام برنامه‌ها در بخش «برنامه‌های ما» صفحهٔ اصلی بیایند (حداکثر ۳). با فلش‌ها ترتیب را عوض کنید. صفحهٔ «برنامه‌ها» همیشه همهٔ برنامه‌ها را نشان می‌دهد.' }), appsPicks));
+
     /* games */
     var gbox = h('section', { className: 'box' }, h('div', { className: 'head' }, h('h2', { text: 'بازی‌ها' }), h('button', { className: 'btn primary', text: '+ بازی جدید', onclick: function () {
       var g = { id: uid(), name: 'بازی جدید', short: '', desc: '', cover: '', images: [], videos: [], downloads: [],
@@ -392,6 +409,145 @@
     });
     app.appendChild(gbox);
 
+    /* apps */
+    var abox = h('section', { className: 'box' }, h('div', { className: 'head' }, h('h2', { text: 'برنامه‌ها' }), h('button', { className: 'btn primary', text: '+ برنامه جدید', onclick: function () {
+      var a = { id: uid(), name: 'برنامه جدید', short: '', desc: '', cover: '', images: [], videos: [], downloads: [],
+        specs: { category: '', platforms: [], engine: '', releaseDate: '', developer: 'NexStudio', publisher: '', version: '1.0.0', languages: [] },
+        requirements: { minimum: { os: '', cpu: '', ram: '', storage: '', notes: '' }, recommended: { os: '', cpu: '', ram: '', storage: '', notes: '' } },
+        links: { website: '', github: '', discord: '' }
+      }; data.apps.unshift(a); openId = a.id; openTab = 'general'; draft(); render();
+    } })));
+    data.apps.forEach(function (a) {
+      a.images = a.images || []; a.videos = a.videos || []; a.downloads = a.downloads || [];
+      a.specs = a.specs || { category: '', platforms: [], engine: '', releaseDate: '', developer: 'NexStudio', publisher: '', version: '1.0.0', languages: [] };
+      a.requirements = a.requirements || { minimum: { os: '', cpu: '', ram: '', storage: '', notes: '' }, recommended: { os: '', cpu: '', ram: '', storage: '', notes: '' } };
+      a.links = a.links || { website: '', github: '', discord: '' };
+
+      var cover = h('div', { className: 'stack' }, h('div', { className: 'sec', text: 'عکس اصلی برنامه (کاور)' }));
+      cover.appendChild(row({ get: function () { return a.cover || ''; }, set: function (v) { a.cover = v; }, kind: 'image', accept: 'image/*', redraw: render }));
+
+      var appTabLabels = [
+        { id: 'general', label: 'اطلاعات اصلی', icon: 'info' },
+        { id: 'specs', label: 'مشخصات فنی', icon: 'tag' },
+        { id: 'requirements', label: 'نیازمندی‌ها', icon: 'cpu' },
+        { id: 'links', label: 'لینک‌ها', icon: 'link' },
+        { id: 'media', label: 'مدیا', icon: 'news' }
+      ];
+
+      var appTabContent = null;
+      if (openTab === 'general') {
+        appTabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('info'), 'اطلاعات اصلی برنامه'),
+          h('div', { className: 'stack' },
+            field('نام برنامه', a, 'name'),
+            field('توضیح کوتاه (زیر اسم در کارت)', a, 'short'),
+            field('توضیحات کامل', a, 'desc', { area: true }),
+            cover
+          )
+        );
+      } else if (openTab === 'specs') {
+        appTabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('tag'), 'مشخصات فنی برنامه'),
+          h('div', { className: 'stack' },
+            objectFields('مشخصات برنامه', a.specs, [
+              { type: 'text', label: 'دسته‌بندی', key: 'category', opts: { ph: 'مثال: ابزار توسعه، لانچر، یوتیلیتی' } },
+              { type: 'select', label: 'پلتفرم‌ها', key: 'platforms', options: [
+                { value: 'Windows', label: 'Windows' },
+                { value: 'macOS', label: 'macOS' },
+                { value: 'Linux', label: 'Linux' },
+                { value: 'Android', label: 'Android' },
+                { value: 'iOS', label: 'iOS' },
+                { value: 'Web', label: 'Web (Browser)' }
+              ], opts: { multiple: true } },
+              { type: 'text', label: 'موتور / تکنولوژی', key: 'engine', opts: { ph: 'مثال: Electron, React, Tauri, Flutter' } },
+              { type: 'text', label: 'تاریخ انتشار', key: 'releaseDate', opts: { ph: 'مثال: ۱۴۰۳، Q2 2025، به‌زودی' } },
+              { type: 'text', label: 'توسعه‌دهنده', key: 'developer', opts: { ph: 'NexStudio' } },
+              { type: 'text', label: 'ناشر', key: 'publisher', opts: { ph: 'NexStudio' } },
+              { type: 'text', label: 'نسخه', key: 'version', opts: { ph: '1.0.0' } },
+              { type: 'checkbox', label: 'زبان‌های پشتیبانی شده', key: 'languages', options: [
+                { value: 'فارسی', label: 'فارسی' },
+                { value: 'English', label: 'English' },
+                { value: 'العربية', label: 'العربية' },
+                { value: 'Türkçe', label: 'Türkçe' },
+                { value: 'Русский', label: 'Русский' },
+                { value: '中文', label: '中文' },
+                { value: '日本語', label: '日本語' },
+                { value: '한국어', label: '한국어' },
+                { value: 'Español', label: 'Español' },
+                { value: 'Français', label: 'Français' },
+                { value: 'Deutsch', label: 'Deutsch' },
+                { value: 'Português', label: 'Português' }
+              ] }
+            ])
+          )
+        );
+      } else if (openTab === 'requirements') {
+        appTabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('cpu'), 'نیازمندی‌های سیستم'),
+          h('div', { className: 'stack' },
+            h('div', { className: 'sec', text: 'حداقل سیستم مورد نیاز' }),
+            objectFields('', a.requirements.minimum, [
+              { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 10 64-bit' } },
+              { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'هر پردازنده ۶۴ بیتی' } },
+              { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '4 GB RAM' } },
+              { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '500 MB فضای آزاد' } },
+              { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'نیاز به اتصال اینترنت' } }
+            ]),
+            h('div', { className: 'sec', text: 'سیستم پیشنهادی' }),
+            objectFields('', a.requirements.recommended, [
+              { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 11 64-bit' } },
+              { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'Intel Core i3 / AMD Ryzen 3 یا بهتر' } },
+              { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '8 GB RAM' } },
+              { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '1 GB فضای آزاد (SSD)' } },
+              { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'برای تجربه روان‌تر' } }
+            ])
+          )
+        );
+      } else if (openTab === 'links') {
+        appTabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('link'), 'لینک‌های رسمی برنامه'),
+          h('div', { className: 'stack' },
+            objectFields('لینک‌های رسمی برنامه', a.links, [
+              { type: 'text', label: 'وب‌سایت رسمی', key: 'website', opts: { ltr: 1, ph: 'https://example.com' } },
+              { type: 'text', label: 'GitHub', key: 'github', opts: { ltr: 1, ph: 'https://github.com/...' } },
+              { type: 'text', label: 'Discord', key: 'discord', opts: { ltr: 1, ph: 'https://discord.gg/...' } }
+            ])
+          )
+        );
+      } else if (openTab === 'media') {
+        appTabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('news'), 'گالری و مدیا'),
+          h('div', { className: 'stack' },
+            list('تصاویر گالری', a, 'images', 'image', 'image/*', 'لینک عکس یا مسیر فایل'),
+            list('ویدیوها (لینک یوتیوب/آپارات یا فایل mp4)', a, 'videos', 'video', 'video/mp4,video/webm', 'https://youtu.be/...'),
+            list('فایل‌های دانلود', a, 'downloads', 'file', '', 'لینک دانلود یا فایل (برای coming-soon بنویسید coming-soon)')
+          )
+        );
+      }
+
+      var ad = h('details', { className: 'gm', open: a.id === openId, ontoggle: function () { if (ad.open) openId = a.id; } }, h('summary', {}, h('span', { text: a.name || '(بدون نام)' })),
+        h('div', { className: 'stack' },
+          tabs(appTabLabels, openTab, function (t) { openTab = t; render(); }),
+          appTabContent,
+          h('button', { className: 'btn danger', text: 'حذف این برنامه', onclick: function () { if (confirm('«' + a.name + '» حذف شود؟')) { data.apps = data.apps.filter(function (x) { return x !== a; }); data.homeApps = data.homeApps.filter(function (x) { return x !== a.id; }); draft(); render(); } } })
+        ));
+      abox.appendChild(ad);
+    });
+    app.appendChild(abox);
+
+    /* stats config */
+    var statsBox = h('section', { className: 'box' }, h('h2', { text: 'آمار و ارقام (صفحهٔ اصلی)' }),
+      h('div', { className: 'row2' },
+        field('متن علاقه (مثل: علاقه به بازی‌سازی و برنامه‌نویسی)', data.stats, 'passionText', { ph: 'علاقه به بازی‌سازی و برنامه‌نویسی' }),
+        field('تعداد اعضای تیم (مثل: +۱۰)', data.stats, 'teamCount', { ph: '+۱۰' })
+      ),
+      h('div', { className: 'row2' },
+        field('تعداد بازی‌های منتشر شده (مثل: +۳)', data.stats, 'gamesCount', { ph: '+۳' }),
+        field('تعداد برنامه‌های منتشر شده (مثل: +۱)', data.stats, 'appsCount', { ph: '+۱' })
+      )
+    );
+    app.appendChild(statsBox);
+
     /* contact + footer */
     app.appendChild(h('section', { className: 'box' }, h('h2', { text: 'تماس با ما' }),
       h('div', { className: 'row2' }, field('کانال تلگرام پشتیبانی', data.contact, 'telegram', { ltr: 1, ph: 'https://t.me/...' }), field('جیمیل', data.contact, 'email', { ltr: 1, ph: 'name@gmail.com' }))));
@@ -410,6 +566,8 @@
       if (!gh.owner || !gh.repo || !gh.token) return toast('اول اتصال گیت‌هاب را تنظیم کنید (یا «دانلود data.js» را بزنید).', true);
       var bad = data.games.filter(function (g) { return !g.name || !g.cover; })[0];
       if (bad) return toast('بازی «' + (bad.name || 'بدون نام') + '» نام یا عکس اصلی ندارد.', true);
+      var badApp = data.apps.filter(function (a) { return !a.name || !a.cover; })[0];
+      if (badApp) return toast('برنامه «' + (badApp.name || 'بدون نام') + '» نام یا عکس اصلی ندارد.', true);
       pub.disabled = true;
       api('data.js?ref=' + encodeURIComponent(gh.branch)).then(function (r) { return r.ok ? r.json() : r.status === 404 ? {} : Promise.reject(r.status); }).then(function (cur) {
         return api('data.js', { method: 'PUT', body: JSON.stringify({ message: 'update data.js from panel', branch: gh.branch, sha: cur.sha, content: btoa(unescape(encodeURIComponent(out()))) }) });

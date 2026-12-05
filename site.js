@@ -36,19 +36,42 @@
 
   function renderSpecs(specs) {
     if (!specs) return '';
-    var items = [];
-    if (specs.genre) items.push({ label: 'ژانر', value: specs.genre, icon: 'tag' });
-    if (specs.platforms && specs.platforms.length) items.push({ label: 'پلتفرم‌ها', value: specs.platforms.join('، '), icon: 'monitor' });
-    if (specs.engine) items.push({ label: 'موتور بازی', value: specs.engine, icon: 'cpu' });
-    if (specs.releaseDate) items.push({ label: 'تاریخ انتشار', value: specs.releaseDate, icon: 'calendar' });
-    if (specs.developer) items.push({ label: 'توسعه‌دهنده', value: specs.developer, icon: 'team' });
-    if (specs.publisher) items.push({ label: 'ناشر', value: specs.publisher, icon: 'briefcase' });
-    if (specs.players) items.push({ label: 'بازیکنان', value: specs.players, icon: 'users' });
-    if (specs.languages && specs.languages.length) items.push({ label: 'زبان‌ها', value: specs.languages.join('، '), icon: 'globe' });
-    if (!items.length) return '';
-    return '<section class="panel specs-panel"><h2>' + icon('info') + 'مشخصات فنی</h2><div class="specs-grid">' + items.map(function (i) {
-      return '<div class="spec-item"><span class="spec-icon">' + icon(i.icon) + '</span><span class="spec-label">' + esc(i.label) + '</span><span class="spec-value">' + esc(i.value) + '</span></div>';
-    }).join('') + '</div></section>';
+    var groups = {
+      'اطلاعات اصلی': [
+        { key: 'genre', label: 'ژانر', icon: 'tag' },
+        { key: 'engine', label: 'موتور بازی', icon: 'cpu' },
+        { key: 'releaseDate', label: 'تاریخ انتشار', icon: 'calendar' }
+      ],
+      'توسعه و انتشار': [
+        { key: 'developer', label: 'توسعه‌دهنده', icon: 'team' },
+        { key: 'publisher', label: 'ناشر', icon: 'briefcase' }
+      ],
+      'بازی و پلتفرم': [
+        { key: 'platforms', label: 'پلتفرم‌ها', icon: 'monitor', isArray: true },
+        { key: 'players', label: 'بازیکنان', icon: 'users' },
+        { key: 'languages', label: 'زبان‌ها', icon: 'globe', isArray: true }
+      ]
+    };
+    var html = '<section class="panel specs-panel"><h2>' + icon('info') + 'مشخصات فنی</h2>';
+    var hasAny = false;
+    for (var groupName in groups) {
+      var items = [];
+      groups[groupName].forEach(function (f) {
+        var val = specs[f.key];
+        if (val) {
+          if (f.isArray && Array.isArray(val)) val = val.join('، ');
+          items.push({ label: f.label, value: val, icon: f.icon });
+        }
+      });
+      if (items.length) {
+        hasAny = true;
+        html += '<div class="specs-group"><div class="specs-group-title">' + groupName + '</div><div class="specs-grid' + (items.length > 4 ? ' compact' : '') + '">' + items.map(function (i) {
+          return '<div class="spec-item"><span class="spec-icon">' + icon(i.icon) + '</span><div class="spec-content"><span class="spec-label">' + esc(i.label) + '</span><span class="spec-value">' + esc(i.value) + '</span></div></div>';
+        }).join('') + '</div></div>';
+      }
+    }
+    if (!hasAny) return '';
+    return html + '</section>';
   }
 
   function renderRequirements(req) {
@@ -109,27 +132,31 @@
   })();
 
   function init() {
-    var db = window.NEX_DATA, ICONS = window.NEX_ICONS, f = db.footer || {}, c = db.contact || {}, game = null;
+    var db = window.NEX_DATA, ICONS = window.NEX_ICONS, f = db.footer || {}, c = db.contact || {}, stats = db.stats || {}, game = null;
     if (page === 'game') { var id = new URLSearchParams(location.search).get('id'); game = db.games.filter(function (g) { return g.id === id; })[0]; }
+    if (page === 'app') { var id = new URLSearchParams(location.search).get('id'); game = db.apps.filter(function (g) { return g.id === id; })[0]; }
     var social = [['github', 'gh', 'گیت‌هاب'], ['youtube', 'yt', 'یوتیوب'], ['telegram', 'tg', 'تلگرام']].map(function (a) { var u = safe(f[a[0]]); return '<a' + (u ? ' href="' + esc(u) + '" target="_blank" rel="noopener"' : '') + ' aria-label="' + a[2] + '">' + icon(a[1]) + '</a>'; }).join('');
     var home = '<section class="hero"><div class="title"><h1>استودیو بازی‌سازی<span>نکس‌استودیو</span></h1><p>رویای بازی‌های بزرگ، با قلبی مستقل.</p><a class="btn" href="games.html">مشاهده بازی‌ها' + icon('left') + '</a></div></section>' +
       '<section class="games w"><h2>' + icon('pad') + 'بازی‌های ما</h2><div class="cards">' + (db.home || []).map(function (id) { return db.games.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean).map(card).join('') + '</div></section>' +
-      '<section class="about w"><ul class="stats"><li><strong>بی‌نهایت</strong><span>علاقه به بازی‌سازی</span></li><li><strong>+۱۰</strong><span>عضو تیم</span></li><li><strong>+۳</strong><span>بازی منتشر شده</span></li></ul>' +
+      '<section class="apps w"><h2>' + icon('cpu') + 'برنامه‌های ما</h2><div class="cards">' + (db.homeApps || []).map(function (id) { return db.apps.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean).map(card).join('') + '</div></section>' +
+      '<section class="about w"><ul class="stats"><li><strong>بی‌نهایت</strong><span>' + esc(stats.passionText || 'علاقه به بازی‌سازی و برنامه‌نویسی') + '</span></li><li><strong>' + esc(stats.teamCount || '+۱۰') + '</strong><span>عضو تیم</span></li><li><strong>' + esc(stats.gamesCount || '+۳') + '</strong><span>بازی منتشر شده</span></li><li><strong>' + esc(stats.appsCount || '+۱') + '</strong><span>برنامه منتشر شده</span></li></ul>' +
       '<div class="text"><h2>دربارهٔ نکس‌استودیو</h2><p>ما یک استودیو بازی‌سازی مستقل هستیم؛ جایی برای ساخت بازی‌هایی خلاقانه، متفاوت و فراموش‌نشدنی.</p></div></section>';
     var main = page === 'index' ? home : page === 'game' ? (game ? detail(game, db.games) : '<div class="panel"><h1>بازی پیدا نشد</h1><p><a class="btn" href="games.html">بازگشت به بازی‌ها' + icon('left') + '</a></p></div>')
+      : page === 'app' ? (game ? detail(game, db.apps) : '<div class="panel"><h1>برنامه پیدا نشد</h1><p><a class="btn" href="apps.html">بازگشت به برنامه‌ها' + icon('left') + '</a></p></div>')
+      : page === 'apps' ? '<div class="panel"><h1>برنامه‌ها</h1></div><div class="cards">' + db.apps.map(card).join('') + '</div>'
       : '<div class="panel"><h1>بازی‌ها</h1></div><div class="cards">' + db.games.map(card).join('') + '</div>';
     var row = function (i, t, v, h) { return '<div class="row">' + icon(i) + '<div><strong>' + t + '</strong>' + (v ? '<a href="' + esc(h) + '" target="_blank" rel="noopener"><span>' + esc(v) + '</span></a>' : '<span>به‌زودی</span>') + '</div></div>'; };
     var tg = safe(c.telegram);
-    document.title = game ? game.name : sub ? 'بازی‌ها' : 'نکس استودیو';
+    document.title = game ? game.name : sub ? (page === 'apps' ? 'برنامه‌ها' : 'بازی‌ها') : 'نکس استودیو';
     if (sub) { document.documentElement.classList.add('sub'); B.classList.add('sub'); }
     B.insertAdjacentHTML('beforeend', ICONS + '<div class="' + (sub ? 'wrap' : 'page') + '"><header><a class="logo" href="index.html"><b>N</b>NexStudio</a><nav aria-label="منوی اصلی">' +
-      '<a' + (sub ? '' : ' class="on"') + ' href="index.html">' + icon('home') + 'خانه</a><a' + (sub ? ' class="on"' : '') + ' href="games.html">' + icon('pad') + 'بازی‌ها</a><a href="#contact" id="open-contact">' + icon('mail') + 'تماس با ما</a></nav><div class="social">' + social + '</div></header>' +
+      '<a' + (sub ? '' : ' class="on"') + ' href="index.html">' + icon('home') + 'خانه</a><a' + (sub && page !== 'apps' ? ' class="on"' : '') + ' href="games.html">' + icon('pad') + 'بازی‌ها</a><a' + (page === 'apps' ? ' class="on"' : '') + ' href="apps.html">' + icon('cpu') + 'برنامه‌ها</a><a href="#contact" id="open-contact">' + icon('mail') + 'تماس با ما</a></nav><div class="social">' + social + '</div></header>' +
       '<main>' + main + '</main><footer class="w" id="contact"><div><span>' + esc(f.label) + '</span>' + social + '</div><small>' + esc(f.copy) + '</small></footer></div>' +
       '<dialog id="cbox" aria-labelledby="ctitle"><h2 id="ctitle">تماس با ما</h2>' + row('tg', 'کانال تلگرام پشتیبانی', tg, tg) + row('mail', 'جیمیل', c.email, 'mailto:' + (c.email || '')) + '<form method="dialog"><button>بستن</button></form></dialog>');
     fit(); addEventListener('resize', fit);
     var b = document.getElementById('cbox');
     document.getElementById('open-contact').addEventListener('click', function (e) { e.preventDefault(); b.showModal(); });
-    b.addEventListener('click', function (e) { var r = b.getBoundingClientRect(); if (e.target === b && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) b.close(); });
+    b.addEventListener('click', function (e) { var r = b.getBoundingClientRect(); if (e.target === b && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY < r.bottom)) b.close(); });
     var s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s);
   }
 })();
