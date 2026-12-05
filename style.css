@@ -27,6 +27,7 @@ nav a.on,nav a:hover{background:var(--brown);color:var(--cream)}
 .btn:hover{transform:translateY(-3px)}
 h2{display:flex;align-items:center;gap:12px;font-size:clamp(20px,1.6vw,27px);font-weight:900}
 .games{padding-bottom:24px}
+.apps{padding-bottom:24px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:23px;margin-top:10px}
 .card{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:500/184;min-height:170px;color:#fff;background:#1a1210;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-6px);box-shadow:0 14px 28px #3a201055}
@@ -67,36 +68,43 @@ footer div{display:flex;align-items:center;gap:20px}
  .stats{grid-column:1;background:none;margin-inline:12px;padding-block:8px}
  .about .text{grid-column:3;padding-block:8px}
 }
+@media(min-width:701px){
+  main{background:url(assets/bg.jpg) top center/100% auto no-repeat}
+  .hero>img,.cat{display:none!important}
+  .about{margin-inline:4%;padding-inline:0;aspect-ratio:1333/167;min-height:196px;grid-template-columns:38fr 28fr 34fr;background:url(assets/about.jpg) center/100% 100% no-repeat}
+  .stats{grid-column:1;background:none;margin-inline:12px;padding-block:8px}
+  .about .text{grid-column:3;padding-block:8px}
+}
 @media(max-width:700px){.about .cat{width:100%;height:190px;object-fit:cover;object-position:39% center}}
 @media(min-width:701px){
- .page{width:1672px;zoom:var(--z,1)}
- header{padding:22px 100px 0 112px;font-size:17px}
- .logo{font-size:27px} nav{gap:28px}
- .hero{height:486px;aspect-ratio:auto;min-height:0}
- .title{right:87px;top:116px}
- .title h1{font-size:44px} .title p{font-size:24px}
- .w{padding-inline:87px}
- h2{font-size:27px}
- .card{height:184px;aspect-ratio:auto}
- .card h3{font-size:25px} .card p{font-size:16px}
- .about{margin-inline:67px;padding-inline:0;height:196px}
- .text p{font-size:17px} .stats strong{font-size:25px} .stats span{font-size:16px}
+  .page{width:1672px;zoom:var(--z,1)}
+  header{padding:22px 100px 0 112px;font-size:17px}
+  .logo{font-size:27px} nav{gap:28px}
+  .hero{height:486px;aspect-ratio:auto;min-height:0}
+  .title{right:87px;top:116px}
+  .title h1{font-size:44px} .title p{font-size:24px}
+  .w{padding-inline:87px}
+  h2{font-size:27px}
+  .card{height:184px;aspect-ratio:auto}
+  .card h3{font-size:25px} .card p{font-size:16px}
+  .about{margin-inline:67px;padding-inline:0;height:196px}
+  .text p{font-size:17px} .stats strong{font-size:25px} .stats span{font-size:16px}
 }
 @media(min-width:701px){
- main{background:none}
- .page{height:941px;background:url(assets/bg.jpg) top center/1672px 941px no-repeat}
- .games{margin-top:-48px;padding-bottom:23px}
- .about{background:none}
- .stats{background:#ecd2bab3;padding-block:20px}
- footer{background:transparent;height:49px;padding-block:0}
+  main{background:none}
+  .page{height:941px;background:url(assets/bg.jpg) top center/1672px 941px no-repeat}
+  .games,.apps{margin-top:-48px;padding-bottom:23px}
+  .about{background:none}
+  .stats{background:#ecd2bab3;padding-block:20px}
+  footer{background:transparent;height:49px;padding-block:0}
 }
 @media(min-width:701px){.page{max-width:none;margin:0}}
 @media(min-width:701px){
- html,body{overflow:hidden;height:100%}
- .page{width:var(--w,1672px);height:var(--h,941px);display:flex;flex-direction:column;overflow:hidden;background:url(assets/bg.jpg) 30% bottom/cover no-repeat}
- main{flex:1;display:flex;flex-direction:column}
- .hero,.games{flex:none}
- .about{margin-top:auto;width:calc(100% - 134px)}
+  html,body{overflow:hidden;height:100%}
+  .page{width:var(--w,1672px);height:var(--h,941px);display:flex;flex-direction:column;overflow:hidden;background:url(assets/bg.jpg) 30% bottom/cover no-repeat}
+  main{flex:1;display:flex;flex-direction:column}
+  .hero,.games,.apps{flex:none}
+  .about{margin-top:auto;width:calc(100% - 134px)}
  footer{flex:none;background:var(--ink)}
 }
 body.g main>section,body.g footer{display:none!important}
@@ -162,6 +170,7 @@ header{animation:drop .7s var(--ease) backwards}
 .title p{animation:rise .8s var(--ease) .3s backwards}
 .title .btn{animation:rise .8s var(--ease) .45s backwards}
 body:not(.sub) .games h2{animation:rise .7s var(--ease) .5s backwards}
+body:not(.sub) .apps h2{animation:rise .7s var(--ease) .6s backwards}
 body:not(.sub) .card{animation:rise .8s var(--ease) backwards;animation-delay:calc(.6s + var(--i,0)*.12s)}
 .card:nth-child(2){--i:1}.card:nth-child(3){--i:2}
 .stats li{animation:rise .7s var(--ease) backwards}
