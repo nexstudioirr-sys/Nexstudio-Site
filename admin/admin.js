@@ -100,6 +100,10 @@
     [].slice.call(arguments, 2).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+  function icon(name) {
+    var sym = window.NEX_ICONS && window.NEX_ICONS.querySelector('#' + name);
+    return sym ? '<svg class="ico" aria-hidden="true"><use href="#' + name + '"></use></svg>' : '';
+  }
   function toast(m, bad) { var t = document.getElementById('toast'); t.textContent = m; t.className = bad ? 'bad' : ''; clearTimeout(toast.t); toast.t = setTimeout(function () { t.textContent = ''; }, 4500); }
   var draft = function () { localStorage.setItem(KEY, JSON.stringify(data)); };
   var saveGh = function () { var c = JSON.parse(JSON.stringify(gh)); delete c.token; delete c.enc; if (gh.token) encText(encKey, gh.token).then(function (e) { c.enc = e; localStorage.setItem(GHK, JSON.stringify(c)); }); else localStorage.setItem(GHK, JSON.stringify(c)); };
@@ -216,7 +220,8 @@
   function tabs(tabsArr, active, onChange) {
     var bar = h('div', { className: 'tabs-bar' });
     tabsArr.forEach(function (t) {
-      var btn = h('button', { className: 'tab' + (t.id === active ? ' active' : ''), text: t.label, onclick: function () { onChange(t.id); } });
+      var btn = h('button', { className: 'tab' + (t.id === active ? ' active' : ''), onclick: function () { onChange(t.id); } });
+      btn.innerHTML = (t.icon ? icon(t.icon) : '') + '<span>' + t.label + '</span>';
       bar.appendChild(btn);
     });
     return bar;
@@ -271,94 +276,109 @@
       cover.appendChild(row({ get: function () { return g.cover || ''; }, set: function (v) { g.cover = v; }, kind: 'image', accept: 'image/*', redraw: render }));
 
       var tabLabels = [
-        { id: 'general', label: 'اطلاعات اصلی' },
-        { id: 'specs', label: 'مشخصات فنی' },
-        { id: 'requirements', label: 'نیازمندی‌ها' },
-        { id: 'links', label: 'لینک‌ها' },
-        { id: 'media', label: 'مدیا' }
+        { id: 'general', label: 'اطلاعات اصلی', icon: 'info' },
+        { id: 'specs', label: 'مشخصات فنی', icon: 'tag' },
+        { id: 'requirements', label: 'نیازمندی‌ها', icon: 'cpu' },
+        { id: 'links', label: 'لینک‌ها', icon: 'link' },
+        { id: 'media', label: 'مدیا', icon: 'news' }
       ];
 
       // Build tab content based on active tab
       var tabContent = null;
       if (openTab === 'general') {
-        tabContent = h('div', { className: 'stack' },
-          field('نام بازی', g, 'name'),
-          field('توضیح کوتاه (زیر اسم در کارت)', g, 'short'),
-          field('توضیحات کامل', g, 'desc', { area: true }),
-          cover
+        tabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('info'), 'اطلاعات اصلی بازی'),
+          h('div', { className: 'stack' },
+            field('نام بازی', g, 'name'),
+            field('توضیح کوتاه (زیر اسم در کارت)', g, 'short'),
+            field('توضیحات کامل', g, 'desc', { area: true }),
+            cover
+          )
         );
       } else if (openTab === 'specs') {
-        tabContent = h('div', { className: 'stack' },
-          objectFields('مشخصات بازی', g.specs, [
-            { type: 'text', label: 'ژانر', key: 'genre', opts: { ph: 'مثال: ماجراجویی / اکشن / RPG' } },
-            { type: 'select', label: 'پلتفرم‌ها', key: 'platforms', options: [
-              { value: 'Windows', label: 'Windows' },
-              { value: 'macOS', label: 'macOS' },
-              { value: 'Linux', label: 'Linux' },
-              { value: 'Steam Deck', label: 'Steam Deck' },
-              { value: 'PlayStation 5', label: 'PlayStation 5' },
-              { value: 'Xbox Series X/S', label: 'Xbox Series X/S' },
-              { value: 'Nintendo Switch', label: 'Nintendo Switch' },
-              { value: 'Android', label: 'Android' },
-              { value: 'iOS', label: 'iOS' },
-              { value: 'Web', label: 'Web (Browser)' }
-            ], opts: { multiple: true } },
-            { type: 'text', label: 'موتور بازی', key: 'engine', opts: { ph: 'مثال: Unity, Unreal Engine 5, Godot' } },
-            { type: 'text', label: 'تاریخ انتشار', key: 'releaseDate', opts: { ph: 'مثال: ۱۴۰۳، Q2 2025، به‌زودی' } },
-            { type: 'text', label: 'توسعه‌دهنده', key: 'developer', opts: { ph: 'NexStudio' } },
-            { type: 'text', label: 'ناشر', key: 'publisher', opts: { ph: 'NexStudio' } },
-            { type: 'text', label: 'تعداد بازیکنان', key: 'players', opts: { ph: 'تک‌بازی، مولتی‌پلیر، Coop' } },
-            { type: 'checkbox', label: 'زبان‌های پشتیبانی شده', key: 'languages', options: [
-              { value: 'فارسی', label: 'فارسی' },
-              { value: 'English', label: 'English' },
-              { value: 'العربية', label: 'العربية' },
-              { value: 'Türkçe', label: 'Türkçe' },
-              { value: 'Русский', label: 'Русский' },
-              { value: '中文', label: '中文' },
-              { value: '日本語', label: '日本語' },
-              { value: '한국어', label: '한국어' },
-              { value: 'Español', label: 'Español' },
-              { value: 'Français', label: 'Français' },
-              { value: 'Deutsch', label: 'Deutsch' },
-              { value: 'Português', label: 'Português' }
-            ] }
-          ])
+        tabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('tag'), 'مشخصات فنی بازی'),
+          h('div', { className: 'stack' },
+            objectFields('مشخصات بازی', g.specs, [
+              { type: 'text', label: 'ژانر', key: 'genre', opts: { ph: 'مثال: ماجراجویی / اکشن / RPG' } },
+              { type: 'select', label: 'پلتفرم‌ها', key: 'platforms', options: [
+                { value: 'Windows', label: 'Windows' },
+                { value: 'macOS', label: 'macOS' },
+                { value: 'Linux', label: 'Linux' },
+                { value: 'Steam Deck', label: 'Steam Deck' },
+                { value: 'PlayStation 5', label: 'PlayStation 5' },
+                { value: 'Xbox Series X/S', label: 'Xbox Series X/S' },
+                { value: 'Nintendo Switch', label: 'Nintendo Switch' },
+                { value: 'Android', label: 'Android' },
+                { value: 'iOS', label: 'iOS' },
+                { value: 'Web', label: 'Web (Browser)' }
+              ], opts: { multiple: true } },
+              { type: 'text', label: 'موتور بازی', key: 'engine', opts: { ph: 'مثال: Unity, Unreal Engine 5, Godot' } },
+              { type: 'text', label: 'تاریخ انتشار', key: 'releaseDate', opts: { ph: 'مثال: ۱۴۰۳، Q2 2025، به‌زودی' } },
+              { type: 'text', label: 'توسعه‌دهنده', key: 'developer', opts: { ph: 'NexStudio' } },
+              { type: 'text', label: 'ناشر', key: 'publisher', opts: { ph: 'NexStudio' } },
+              { type: 'text', label: 'تعداد بازیکنان', key: 'players', opts: { ph: 'تک‌بازی، مولتی‌پلیر، Coop' } },
+              { type: 'checkbox', label: 'زبان‌های پشتیبانی شده', key: 'languages', options: [
+                { value: 'فارسی', label: 'فارسی' },
+                { value: 'English', label: 'English' },
+                { value: 'العربية', label: 'العربية' },
+                { value: 'Türkçe', label: 'Türkçe' },
+                { value: 'Русский', label: 'Русский' },
+                { value: '中文', label: '中文' },
+                { value: '日本語', label: '日本語' },
+                { value: '한국어', label: '한국어' },
+                { value: 'Español', label: 'Español' },
+                { value: 'Français', label: 'Français' },
+                { value: 'Deutsch', label: 'Deutsch' },
+                { value: 'Português', label: 'Português' }
+              ] }
+            ])
+          )
         );
       } else if (openTab === 'requirements') {
-        tabContent = h('div', { className: 'stack' },
-          h('div', { className: 'sec', text: 'حداقل سیستم مورد نیاز' }),
-          objectFields('', g.requirements.minimum, [
-            { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 10 64-bit' } },
-            { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'Intel Core i5-8400 / AMD Ryzen 5 2600' } },
-            { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '12 GB RAM' } },
-            { type: 'text', label: 'کارت گرافیک (GPU)', key: 'gpu', opts: { ph: 'NVIDIA GTX 1060 6GB / AMD RX 580 8GB' } },
-            { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '25 GB فضای آزاد' } },
-            { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'DirectX 12، تنظیمات متوسط در 1080p/30fps' } }
-          ]),
-          h('div', { className: 'sec', text: 'سیستم پیشنهادی' }),
-          objectFields('', g.requirements.recommended, [
-            { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 11 64-bit' } },
-            { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'Intel Core i7-10700K / AMD Ryzen 7 5800X' } },
-            { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '16 GB RAM' } },
-            { type: 'text', label: 'کارت گرافیک (GPU)', key: 'gpu', opts: { ph: 'NVIDIA RTX 3070 8GB / AMD RX 6800 XT 16GB' } },
-            { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '25 GB فضای آزاد (NVMe SSD)' } },
-            { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'DirectX 12 Ultimate، Ray Tracing، کیفیت عالی در 1440p/60fps' } }
-          ])
+        tabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('cpu'), 'نیازمندی‌های سیستم'),
+          h('div', { className: 'stack' },
+            h('div', { className: 'sec', text: 'حداقل سیستم مورد نیاز' }),
+            objectFields('', g.requirements.minimum, [
+              { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 10 64-bit' } },
+              { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'Intel Core i5-8400 / AMD Ryzen 5 2600' } },
+              { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '12 GB RAM' } },
+              { type: 'text', label: 'کارت گرافیک (GPU)', key: 'gpu', opts: { ph: 'NVIDIA GTX 1060 6GB / AMD RX 580 8GB' } },
+              { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '25 GB فضای آزاد' } },
+              { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'DirectX 12، تنظیمات متوسط در 1080p/30fps' } }
+            ]),
+            h('div', { className: 'sec', text: 'سیستم پیشنهادی' }),
+            objectFields('', g.requirements.recommended, [
+              { type: 'text', label: 'سیستم‌عامل', key: 'os', opts: { ph: 'Windows 11 64-bit' } },
+              { type: 'text', label: 'پردازنده (CPU)', key: 'cpu', opts: { ph: 'Intel Core i7-10700K / AMD Ryzen 7 5800X' } },
+              { type: 'text', label: 'حافظه (RAM)', key: 'ram', opts: { ph: '16 GB RAM' } },
+              { type: 'text', label: 'کارت گرافیک (GPU)', key: 'gpu', opts: { ph: 'NVIDIA RTX 3070 8GB / AMD RX 6800 XT 16GB' } },
+              { type: 'text', label: 'فضای ذخیره‌سازی', key: 'storage', opts: { ph: '25 GB فضای آزاد (NVMe SSD)' } },
+              { type: 'text', label: 'یادداشت‌ها', key: 'notes', opts: { ph: 'DirectX 12 Ultimate، Ray Tracing، کیفیت عالی در 1440p/60fps' } }
+            ])
+          )
         );
       } else if (openTab === 'links') {
-        tabContent = h('div', { className: 'stack' },
-          objectFields('لینک‌های رسمی بازی', g.links, [
-            { type: 'text', label: 'Steam', key: 'steam', opts: { ltr: 1, ph: 'https://store.steampowered.com/app/...' } },
-            { type: 'text', label: 'itch.io', key: 'itch', opts: { ltr: 1, ph: 'https://username.itch.io/gamename' } },
-            { type: 'text', label: 'وب‌سایت رسمی', key: 'website', opts: { ltr: 1, ph: 'https://example.com' } },
-            { type: 'text', label: 'Discord', key: 'discord', opts: { ltr: 1, ph: 'https://discord.gg/...' } }
-          ])
+        tabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('link'), 'لینک‌های رسمی بازی'),
+          h('div', { className: 'stack' },
+            objectFields('لینک‌های رسمی بازی', g.links, [
+              { type: 'text', label: 'Steam', key: 'steam', opts: { ltr: 1, ph: 'https://store.steampowered.com/app/...' } },
+              { type: 'text', label: 'itch.io', key: 'itch', opts: { ltr: 1, ph: 'https://username.itch.io/gamename' } },
+              { type: 'text', label: 'وب‌سایت رسمی', key: 'website', opts: { ltr: 1, ph: 'https://example.com' } },
+              { type: 'text', label: 'Discord', key: 'discord', opts: { ltr: 1, ph: 'https://discord.gg/...' } }
+            ])
+          )
         );
       } else if (openTab === 'media') {
-        tabContent = h('div', { className: 'stack' },
-          list('تصاویر گالری', g, 'images', 'image', 'image/*', 'لینک عکس یا مسیر فایل'),
-          list('ویدیوها (لینک یوتیوب/آپارات یا فایل mp4)', g, 'videos', 'video', 'video/mp4,video/webm', 'https://youtu.be/...'),
-          list('فایل‌های دانلود', g, 'downloads', 'file', '', 'لینک دانلود یا فایل (برای coming-soon بنویسید coming-soon)')
+        tabContent = h('div', { className: 'panel-section' },
+          h('h3', {}, icon('news'), 'گالری و مدیا'),
+          h('div', { className: 'stack' },
+            list('تصاویر گالری', g, 'images', 'image', 'image/*', 'لینک عکس یا مسیر فایل'),
+            list('ویدیوها (لینک یوتیوب/آپارات یا فایل mp4)', g, 'videos', 'video', 'video/mp4,video/webm', 'https://youtu.be/...'),
+            list('فایل‌های دانلود', g, 'downloads', 'file', '', 'لینک دانلود یا فایل (برای coming-soon بنویسید coming-soon)')
+          )
         );
       }
 

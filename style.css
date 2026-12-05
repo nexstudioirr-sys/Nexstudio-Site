@@ -254,3 +254,63 @@ nav a:hover{transform:translateY(-2px)}
 #lb button:hover{transform:scale(1.12)}
 #lb .x{top:18px;left:18px}#lb .n{left:18px;top:50%}#lb .p{right:18px;top:50%}
 .social a[href]{cursor:pointer}.social a:not([href]){opacity:.55;cursor:default}
+
+/* ===== Game Page Panels: Specs, Requirements, Links ===== */
+.specs-panel{margin-top:32px}
+.specs-panel h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--soft);position:relative}
+.specs-panel h2::after{content:"";position:absolute;bottom:-2px;right:0;width:50px;height:3px;background:linear-gradient(90deg,var(--brown),#a2452f);border-radius:2px}
+.specs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.spec-item{background:linear-gradient(135deg,#fffbf5 0%,#fff8f0 100%);border:1px solid #f0e6db;border-radius:16px;padding:20px 24px;display:flex;align-items:flex-start;gap:16px;transition:all .3s var(--ease);position:relative;overflow:hidden}
+.spec-item::before{content:"";position:absolute;top:0;right:0;width:4px;height:100%;background:linear-gradient(180deg,var(--brown),#a2452f);opacity:0;transition:opacity .3s}
+.spec-item:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(65,42,30,.15);border-color:#e8dcc8}
+.spec-item:hover::before{opacity:1}
+.spec-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;background:linear-gradient(135deg,var(--cream),var(--soft));border-radius:12px;color:var(--brown);font-size:1.5rem;flex-shrink:0;box-shadow:0 4px 12px rgba(65,42,30,.1);transition:transform .3s}
+.spec-item:hover .spec-icon{transform:scale(1.1) rotate(3deg)}
+.spec-content{flex:1;min-width:0}
+.spec-label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.spec-value{font-size:1rem;font-weight:500;color:var(--ink);line-height:1.6;word-break:break-word}
+
+.requirements-panel{margin-top:32px}
+.requirements-panel h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--soft);position:relative}
+.requirements-panel h2::after{content:"";position:absolute;bottom:-2px;right:0;width:50px;height:3px;background:linear-gradient(90deg,var(--brown),#a2452f);border-radius:2px}
+.req-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.req-column{background:linear-gradient(135deg,#fffbf5 0%,#fff8f0 100%);border:1px solid #f0e6db;border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.req-column::before{content:"";position:absolute;top:0;right:0;width:4px;height:100%;background:linear-gradient(180deg,var(--brown),#a2452f)}
+.req-column h3{display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:700;color:var(--brown);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #f0e6db}
+.req-column h3 svg{font-size:1.2rem}
+.req-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.req-list li{display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#fff;border:1px solid #f0e6db;border-radius:10px;transition:all .25s}
+.req-list li:hover{background:#fffbf5;border-color:#e8dcc8;transform:translateX(-4px)}
+.req-label{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.req-value{font-size:.95rem;font-weight:500;color:var(--ink);line-height:1.6;word-break:break-word}
+
+.links-panel{margin-top:32px}
+.links-panel h2{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:800;color:var(--ink);margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--soft);position:relative}
+.links-panel h2::after{content:"";position:absolute;bottom:-2px;right:0;width:50px;height:3px;background:linear-gradient(90deg,var(--brown),#a2452f);border-radius:2px}
+.links-grid{display:flex;flex-wrap:wrap;gap:14px}
+.link-btn{display:inline-flex;align-items:center;gap:12px;padding:14px 24px;background:linear-gradient(135deg,#fffbf5 0%,#fff8f0 100%);border:1px solid #f0e6db;border-radius:12px;font-weight:600;font-size:.95rem;color:var(--ink);text-decoration:none;transition:all .3s var(--ease);position:relative;overflow:hidden}
+.link-btn::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,var(--cream),var(--soft));opacity:0;transition:opacity .3s}
+.link-btn:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(65,42,30,.18);border-color:#e8dcc8;color:var(--brown)}
+.link-btn:hover::before{opacity:1}
+.link-btn.primary{background:linear-gradient(135deg,var(--brown),#5a3a2e);border-color:var(--brown);color:var(--cream)}
+.link-btn.primary:hover{background:linear-gradient(135deg,#3a261e,var(--brown));color:var(--cream);border-color:#3a261e}
+.link-btn.primary::before{display:none}
+.link-icon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;background:rgba(65,42,30,.1);border-radius:10px;font-size:1.2rem;color:var(--brown);transition:all .3s}
+.link-btn:hover .link-icon{background:var(--brown);color:var(--cream);transform:scale(1.1)}
+.link-btn.primary .link-icon{background:rgba(255,255,255,.2);color:var(--cream)}
+.link-btn.primary:hover .link-icon{background:var(--cream);color:var(--brown)}
+
+.coming-soon-badge{display:inline-flex;align-items:center;padding:4px 10px;background:linear-gradient(135deg,#a2452f,#c85a3a);color:var(--cream);font-size:.7rem;font-weight:700;border-radius:99px;text-transform:uppercase;letter-spacing:.05em;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+.coming-soon{display:flex;align-items:center;justify-content:center;gap:12px;padding:48px 24px;color:var(--muted);font-size:1.05rem;background:linear-gradient(135deg,#fffbf5 0%,#fff8f0 100%);border:1px dashed #f0e6db;border-radius:16px}
+.coming-soon::before{content:"⏳";font-size:2.5rem;opacity:.5}
+
+@media(max-width:700px){
+ .specs-grid{grid-template-columns:1fr}
+ .req-grid{grid-template-columns:1fr}
+ .links-grid{justify-content:center}
+ .spec-item{padding:16px 18px}
+ .req-column{padding:20px}
+ .link-btn{padding:12px 20px;font-size:.9rem}
+}
