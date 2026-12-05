@@ -105,7 +105,13 @@
   var saveGh = function () { var c = JSON.parse(JSON.stringify(gh)); delete c.token; delete c.enc; if (gh.token) encText(encKey, gh.token).then(function (e) { c.enc = e; localStorage.setItem(GHK, JSON.stringify(c)); }); else localStorage.setItem(GHK, JSON.stringify(c)); };
   var uid = function () { return Math.random().toString(16).slice(2, 10); };
   var isUrl = function (u) { return /^(https?:|data:|blob:)/i.test(u); };
-  var src = function (u) { return previews[u] || (isUrl(u) ? u : '../' + u); };
+  // Detect base path for GitHub Pages subpath support (e.g. /Nexstudio-Site/)
+  var basePath = (function () {
+    var parts = location.pathname.split('/').filter(Boolean);
+    var adminIndex = parts.indexOf('admin');
+    return adminIndex > 0 ? '/' + parts.slice(0, adminIndex).join('/') + '/' : '/';
+  })();
+  var src = function (u) { return previews[u] || (isUrl(u) ? u : basePath + u); };
   var isImg = function (u) { return /\.(jpe?g|png|gif|webp|svg)(\?|$)/i.test(u) || /^assets\//.test(u); };
 
   function field(label, obj, key, o) {
@@ -218,7 +224,7 @@
 
   function render() {
     app.innerHTML = '';
-    app.appendChild(h('div', { className: 'head' }, h('h1', { text: 'پنل نکس‌استودیو' }), h('span', { className: 'btns' }, h('a', { className: 'btn', href: '../index.html', target: '_blank', text: 'مشاهدهٔ سایت' }), h('button', { className: 'btn', text: 'تغییر رمز', onclick: function () { setupScreen(true); } }), h('button', { className: 'btn danger', text: 'خروج', onclick: logout }))));
+    app.appendChild(h('div', { className: 'head' }, h('h1', { text: 'پنل نکس‌استودیو' }), h('span', { className: 'btns' }, h('a', { className: 'btn', href: basePath + 'index.html', target: '_blank', text: 'مشاهدهٔ سایت' }), h('button', { className: 'btn', text: 'تغییر رمز', onclick: function () { setupScreen(true); } }), h('button', { className: 'btn danger', text: 'خروج', onclick: logout }))));
 
     /* GitHub connection */
     var token = h('input', { type: 'password', className: 'ltr', value: gh.token || '', placeholder: 'github_pat_...', oninput: function () { gh.token = token.value.trim(); saveGh(); } });

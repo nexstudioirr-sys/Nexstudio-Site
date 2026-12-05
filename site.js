@@ -16,85 +16,14 @@
     return '<a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">تماشای ویدیو' + icon('left') + '</a>';
   }
   var card = function (g) { return '<a class="card" href="game.html?id=' + encodeURIComponent(g.id) + '"><img src="' + esc(safe(g.cover)) + '" alt=""><div><h3>' + esc(g.name) + '</h3><p>' + esc(g.short) + '</p></div><i>' + icon('left') + '</i></a>'; };
-
-  function renderSpecs(specs) {
-    if (!specs) return '';
-    var items = [];
-    if (specs.genre) items.push({ label: 'ژانر', value: specs.genre, icon: 'tag' });
-    if (specs.platforms && specs.platforms.length) items.push({ label: 'پلتفرم‌ها', value: specs.platforms.join('، '), icon: 'monitor' });
-    if (specs.engine) items.push({ label: 'موتور بازی', value: specs.engine, icon: 'cpu' });
-    if (specs.releaseDate) items.push({ label: 'تاریخ انتشار', value: specs.releaseDate, icon: 'calendar' });
-    if (specs.developer) items.push({ label: 'توسعه‌دهنده', value: specs.developer, icon: 'team' });
-    if (specs.publisher) items.push({ label: 'ناشر', value: specs.publisher, icon: 'briefcase' });
-    if (specs.players) items.push({ label: 'بازیکنان', value: specs.players, icon: 'users' });
-    if (specs.languages && specs.languages.length) items.push({ label: 'زبان‌ها', value: specs.languages.join('، '), icon: 'globe' });
-    if (!items.length) return '';
-    return '<section class="panel specs-panel"><h2>' + icon('info') + 'مشخصات فنی</h2><div class="specs-grid">' + items.map(function (i) {
-      return '<div class="spec-item"><span class="spec-icon">' + icon(i.icon) + '</span><span class="spec-label">' + esc(i.label) + '</span><span class="spec-value">' + esc(i.value) + '</span></div>';
-    }).join('') + '</div></section>';
-  }
-
-  function renderRequirements(req) {
-    if (!req || (!req.minimum && !req.recommended)) return '';
-    var sections = [];
-    if (req.minimum) {
-      var minItems = [];
-      if (req.minimum.os) minItems.push({ label: 'سیستم‌عامل', value: req.minimum.os });
-      if (req.minimum.cpu) minItems.push({ label: 'پردازنده (CPU)', value: req.minimum.cpu });
-      if (req.minimum.ram) minItems.push({ label: 'حافظه (RAM)', value: req.minimum.ram });
-      if (req.minimum.gpu) minItems.push({ label: 'کارت گرافیک (GPU)', value: req.minimum.gpu });
-      if (req.minimum.storage) minItems.push({ label: 'فضای ذخیره‌سازی', value: req.minimum.storage });
-      if (req.minimum.notes) minItems.push({ label: 'یادداشت‌ها', value: req.minimum.notes });
-      if (minItems.length) {
-        sections.push('<div class="req-column"><h3>' + icon('shield') + 'حداقل سیستم مورد نیاز</h3><ul class="req-list">' + minItems.map(function (i) {
-          return '<li><span class="req-label">' + esc(i.label) + '</span><span class="req-value">' + esc(i.value) + '</span></li>';
-        }).join('') + '</ul></div>');
-      }
-    }
-    if (req.recommended) {
-      var recItems = [];
-      if (req.recommended.os) recItems.push({ label: 'سیستم‌عامل', value: req.recommended.os });
-      if (req.recommended.cpu) recItems.push({ label: 'پردازنده (CPU)', value: req.recommended.cpu });
-      if (req.recommended.ram) recItems.push({ label: 'حافظه (RAM)', value: req.recommended.ram });
-      if (req.recommended.gpu) recItems.push({ label: 'کارت گرافیک (GPU)', value: req.recommended.gpu });
-      if (req.recommended.storage) recItems.push({ label: 'فضای ذخیره‌سازی', value: req.recommended.storage });
-      if (req.recommended.notes) recItems.push({ label: 'یادداشت‌ها', value: req.recommended.notes });
-      if (recItems.length) {
-        sections.push('<div class="req-column"><h3>' + icon('star') + 'سیستم پیشنهادی</h3><ul class="req-list">' + recItems.map(function (i) {
-          return '<li><span class="req-label">' + esc(i.label) + '</span><span class="req-value">' + esc(i.value) + '</span></li>';
-        }).join('') + '</ul></div>');
-      }
-    }
-    if (!sections.length) return '';
-    return '<section class="panel requirements-panel"><h2>' + icon('cpu') + 'نیازمندی‌های سیستم</h2><div class="req-grid">' + sections.join('') + '</div></section>';
-  }
-
-  function renderLinks(links) {
-    if (!links) return '';
-    var items = [];
-    if (links.steam) items.push({ label: 'Steam', url: links.steam, icon: 'steam', primary: true });
-    if (links.itch) items.push({ label: 'itch.io', url: links.itch, icon: 'itch' });
-    if (links.website) items.push({ label: 'وب‌سایت رسمی', url: links.website, icon: 'globe' });
-    if (links.discord) items.push({ label: 'Discord', url: links.discord, icon: 'discord' });
-    if (!items.length) return '';
-    return '<section class="panel links-panel"><h2>' + icon('link') + 'لینک‌های رسمی</h2><div class="links-grid">' + items.map(function (i) {
-      return '<a class="link-btn' + (i.primary ? ' primary' : '') + '" href="' + esc(safe(i.url)) + '" target="_blank" rel="noopener"><span class="link-icon">' + icon(i.icon) + '</span><span class="link-label">' + esc(i.label) + '</span></a>';
-    }).join('') + '</div></section>';
-  }
-
   function detail(g, all) {
     var sec = function (t, c, items) { return items.length ? '<section class="panel"><h2>' + t + '</h2><div class="' + c + '">' + items.join('') + '</div></section>' : ''; };
     var dl = (g.downloads || []).filter(function (d) { return safe(d.url); });
     var others = all.filter(function (x) { return x.id !== g.id; });
     return '<section class="gp-hero"><img src="' + esc(safe(g.cover)) + '" alt=""><div class="in"><span class="tag">' + icon('pad') + 'بازی نکس‌استودیو</span><h1>' + esc(g.name) + '</h1><p>' + esc(g.short) + '</p>' +
-      '<div class="dl"><a class="btn" href="#download">' + (dl.length ? 'دانلود بازی' : 'به‌زودی') + icon('left') + '</a>' + ((g.images || []).length ? '<a class="btn ghost" href="#shots">تصاویر</a>' : '') + renderLinks(g.links) + '</div></div></section>' +
+      '<div class="dl"><a class="btn" href="#download">' + (dl.length ? 'دانلود بازی' : 'به‌زودی') + icon('left') + '</a>' + ((g.images || []).length ? '<a class="btn ghost" href="#shots">تصاویر</a>' : '') + '</div></div></section>' +
       (g.desc ? '<article class="panel"><h2>دربارهٔ بازی</h2><p>' + esc(g.desc) + '</p></article>' : '') +
-      renderSpecs(g.specs) +
-      renderRequirements(g.requirements) +
-      '<section class="panel" id="download"><h2>دانلود</h2>' + (dl.length ? '<div class="dl">' + dl.map(function (d) {
-        var isComingSoon = d.url === 'coming-soon';
-        return '<a class="btn' + (isComingSoon ? ' disabled' : '') + '" href="' + esc(safe(d.url)) + '"' + (isComingSoon ? '' : (/^(https?:)?\/\//i.test(d.url) ? ' target="_blank" rel="noopener"' : ' download')) + '>' + esc(d.label || 'دانلود') + (isComingSoon ? ' <span class="coming-soon-badge">به‌زودی</span>' : '') + icon('left') + '</a>';
-      }).join('') + '</div>' : '<p class="coming-soon">به‌زودی امکان دانلود فراهم خواهد شد</p>') + '</section>' +
+      '<section class="panel" id="download"><h2>دانلود</h2>' + (dl.length ? '<div class="dl">' + dl.map(function (d) { return '<a class="btn" href="' + esc(safe(d.url)) + '"' + (/^(https?:)?\/\//i.test(d.url) ? ' target="_blank" rel="noopener"' : ' download') + '>' + esc(d.label || 'دانلود') + icon('left') + '</a>'; }).join('') + '</div>' : '<p>به‌زودی</p>') + '</section>' +
       sec('تصاویر', 'media gal', (g.images || []).map(function (u) { return '<a href="' + esc(safe(u)) + '"><img src="' + esc(safe(u)) + '" alt="تصویر بازی" loading="lazy"></a>'; })).replace('<section class="panel">', '<section class="panel" id="shots">') +
       sec('ویدیوها', 'media', (g.videos || []).map(video)) +
       (others.length ? '<h2 class="more">بازی‌های دیگر</h2><div class="cards">' + others.map(card).join('') + '</div>' : '');
