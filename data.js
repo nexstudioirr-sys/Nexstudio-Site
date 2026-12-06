@@ -71,5 +71,5 @@ window.NEX_DATA = {
     "gamesCount": "+۳",
     "appsCount": "+۱"
   },
-  "version": "1796548753162"
+  "version": "1796548838686"
 };
