@@ -2,7 +2,7 @@
 :root{--bg:#f3dcc5;--soft:#ecd2ba;--ink:#1f1510;--brown:#412a1e;--cream:#fbeee0}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif}
+body{background:transparent;color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:3px solid #a2452f;outline-offset:3px}
 svg{width:1.25em;height:1.25em;fill:currentColor;flex:none}
@@ -10,7 +10,7 @@ svg{width:1.25em;height:1.25em;fill:currentColor;flex:none}
 .w{padding-inline:clamp(16px,5.2vw,87px)}
 header{position:absolute;inset:0 0 auto;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:1.3vw 6vw 0 6.7vw;font-size:clamp(13px,1.05vw,17px);font-weight:700}
 .logo{display:flex;direction:ltr;align-items:center;gap:12px;font:900 clamp(18px,1.6vw,27px) Arial,sans-serif}
-.logo b{font-size:2.1em;line-height:1}
+.logo{gap:0}.logo img{display:block;width:auto}.lg-n{height:2.2em;margin-inline-end:.12em}.lg-t{height:.95em}
 nav{display:flex;gap:clamp(4px,1.6vw,28px)}
 nav a{display:flex;align-items:center;gap:8px;padding:.6em 1.2em;border-radius:12px;white-space:nowrap}
 nav a.on,nav a:hover{background:var(--brown);color:var(--cream)}
@@ -206,8 +206,8 @@ nav a{transition:background .25s,color .25s,transform .25s var(--ease)}
 nav a:hover{transform:translateY(-2px)}
 .social a{transition:transform .25s var(--ease),background .25s}
 .social a:hover{transform:translateY(-4px) rotate(-6deg);background:var(--cream)}
-.logo b{display:inline-block;transition:transform .5s var(--ease)}
-.logo:hover b{transform:rotate(-12deg) scale(1.12)}
+.lg-n{transition:transform .5s var(--ease)}
+.logo:hover .lg-n{transform:scale(1.1)}
 .card img{transition:transform .8s var(--ease)}
 .card:hover img{transform:scale(1.09)}
 .card i{transition:transform .3s var(--ease),background .3s}
