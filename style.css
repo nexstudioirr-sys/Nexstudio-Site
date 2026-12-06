@@ -345,3 +345,49 @@ nav a:hover{transform:translateY(-2px)}
  .req-column{padding:20px}
  .link-btn{padding:12px 20px;font-size:.9rem}
 }
+
+/* ===== home page: everything (games, apps, stats) fits one 1672x941 screen, no scrolling ===== */
+.stats .dual{display:flex;grid-template-columns:none;justify-content:center;align-items:center;gap:clamp(14px,2vw,32px)}
+.stats .dual>*{display:block}
+.stats .dual strong,.stats .dual span{grid-column:auto}
+.stats .pair{text-align:center}
+.stats .pair strong,.stats .pair span{display:block}
+@media(min-width:701px){
+  .page{display:flex;flex-direction:column}
+  .page>main{flex:1;display:flex;flex-direction:column;min-height:0}
+  .page .hero{height:334px;flex:none}
+  .page .title{top:92px}
+  .page .title h1{font-size:34px;line-height:1.35}
+  .page .title h1 span{font-size:2.15em;line-height:1.3}
+  .page .title p{font-size:20px;margin:.3em 0 .9em}
+  .page .title .btn{padding:10px 24px;font-size:15px}
+  .page .games,.page .apps{margin-top:0;padding-bottom:14px;flex:none}
+  .page .games h2,.page .apps h2{font-size:22px;margin-bottom:8px}
+  .page .games .cards,.page .apps .cards{margin-top:0}
+  .page .games .card,.page .apps .card{height:122px}
+  .page .card h3{font-size:21px}
+  .page .card p{font-size:14px}
+  .page .card div{padding:20px 22px 12px}
+  .page .card i{width:38px;height:38px;bottom:14px}
+  .page .about{margin:auto 67px 0;height:178px;aspect-ratio:auto;min-height:0;background:none;grid-template-columns:40fr 26fr 34fr}
+  .page .stats{padding-block:14px;margin-inline:0}
+  .page .about .text{padding-block:0}
+  .page footer{flex:none}
+}
+@media(max-width:700px){
+  .stats .dual{gap:12px}
+}
+@media(min-width:701px){
+  .page .hero{height:356px}
+  .page .games h2,.page .apps h2{font-size:21px;margin-bottom:6px}
+  .page .games,.page .apps{padding-bottom:12px}
+  .page .games .card,.page .apps .card{height:116px}
+  .page .about{height:168px;grid-template-columns:40fr 24fr 36fr}
+  .page .stats{grid-template-columns:1.1fr .75fr 1.9fr}
+  .stats .pair span{white-space:nowrap}
+}
+.stats strong{direction:ltr;unicode-bidi:isolate}
+@media(min-width:701px){.page .about .text{padding-inline:8px 30px}.page .about .text p{font-size:15px;line-height:1.9}}
+.spec-value,.req-value,.req-row>span:last-child{unicode-bidi:plaintext;text-align:start}
+
+@media(min-width:701px){.page .stats{grid-template-columns:1.3fr .8fr 1.3fr}}

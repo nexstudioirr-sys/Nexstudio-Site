@@ -442,3 +442,10 @@ select[multiple]{
   border-radius:16px;
 }
 .empty-state svg{font-size:3rem;opacity:.4;margin-bottom:12px;display:block}
+
+/* ===== size fixes: icons without a size defaulted to 300x150 and blew up the tabs ===== */
+.wrapx svg{width:1.2em;height:1.2em;flex:none;fill:currentColor}
+.tabs-bar{align-items:center;gap:6px}
+.tab{flex:none;height:auto;padding:6px 14px;font-size:13px;line-height:1.5;gap:6px}
+.tab svg{width:1em;height:1em}
+.tab:hover{transform:translateY(-1px)}

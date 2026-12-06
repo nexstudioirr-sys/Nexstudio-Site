@@ -3,7 +3,7 @@
 
   /* ================= login ================= */
   var GHK = 'nex_gh', AK = 'nex_k', AT = 'nex_t', LK = 'nex_lock', TE = new TextEncoder(), root = document.getElementById('app'), ghRef = null;
-  function E(tag, p) { var e = document.createElement(tag); p = p || {}; Object.keys(p).forEach(function (k) { if (k === 'text') e.textContent = p[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), p[k]); else if (k in e) e[k] = p[k]; else e.setAttribute(k, p[k]); }); [].slice.call(arguments, 2).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
+  function E(tag, p) { var e = document.createElement(tag); p = p || {}; Object.keys(p).forEach(function (k) { if (k === 'text') e.textContent = p[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), p[k]); else if (k in e) e[k] = p[k]; else e.setAttribute(k, p[k]); }); [].slice.call(arguments, 2).forEach(function (c) { if (!c) return; if (typeof c === 'string' && /^<svg class="ico" aria-hidden="true"><use href="#[a-z0-9]+"><\/use><\/svg>$/.test(c)) e.insertAdjacentHTML('beforeend', c); else e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
   var b64 = function (buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); };
   var unb64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
   var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
@@ -99,10 +99,11 @@
   function h(tag, p) {
     var e = document.createElement(tag); p = p || {};
     Object.keys(p).forEach(function (k) { if (k === 'text') e.textContent = p[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), p[k]); else if (k in e) e[k] = p[k]; else e.setAttribute(k, p[k]); });
-    [].slice.call(arguments, 2).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    [].slice.call(arguments, 2).forEach(function (c) { if (!c) return; if (typeof c === 'string' && /^<svg class="ico" aria-hidden="true"><use href="#[a-z0-9]+"><\/use><\/svg>$/.test(c)) e.insertAdjacentHTML('beforeend', c); else e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
   // Parse NEX_ICONS string into a document fragment for querying symbols
+  if (!document.getElementById('nex-sprite') && window.NEX_ICONS) document.body.insertAdjacentHTML('afterbegin', window.NEX_ICONS.replace('<svg ', '<svg id="nex-sprite" '));
   var iconsDoc = new DOMParser().parseFromString(window.NEX_ICONS || '', 'image/svg+xml');
   function icon(name) {
     var sym = iconsDoc && iconsDoc.querySelector('#' + name);
@@ -119,7 +120,7 @@
     var adminIndex = parts.indexOf('admin');
     return adminIndex > 0 ? '/' + parts.slice(0, adminIndex).join('/') + '/' : '/';
   })();
-  var src = function (u) { return previews[u] || (isUrl(u) ? u : basePath + u); };
+  var src = function (u) { return previews[u] || (isUrl(u) ? u : basePath + u + '?v=' + (window.NEX_DATA && window.NEX_DATA.version || '')); };
   var isImg = function (u) { return /\.(jpe?g|png|gif|webp|svg)(\?|$)/i.test(u) || /^assets\//.test(u); };
 
   function field(label, obj, key, o) {
@@ -558,7 +559,7 @@
     /* publish bar */
     var out = function () {
       var d = JSON.parse(JSON.stringify(data));
-      d.version = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      d.version = String(Date.now());
       return '/* محتوای سایت را اینجا ویرایش کنید */\nwindow.NEX_DATA = ' + JSON.stringify(d, null, 2) + ';\n';
     };
     var pub = h('button', { className: 'btn primary', text: 'انتشار تغییرات', onclick: function () {

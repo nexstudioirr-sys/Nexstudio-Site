@@ -135,13 +135,15 @@
     var db = window.NEX_DATA, ICONS = window.NEX_ICONS, f = db.footer || {}, c = db.contact || {}, stats = db.stats || {}, game = null;
     if (page === 'game') { var id = new URLSearchParams(location.search).get('id'); game = db.games.filter(function (g) { return g.id === id; })[0]; }
     if (page === 'app') { var id = new URLSearchParams(location.search).get('id'); game = db.apps.filter(function (g) { return g.id === id; })[0]; }
-    var gamesCount = (db.games || []).length;
-    var appsCount = (db.apps || []).length;
+    var fresh = function (html) { return html.replace(/(src="(?:assets|uploads)\/[^"?]+)"/g, '$1?v=' + encodeURIComponent(db.version || Date.now()) + '"'); };
+    var toFa = function (n) { return String(n).replace(/\d/g, function (x) { return '۰۱۲۳۴۵۶۷۸۹'[x]; }); };
+    var totalCount = toFa((db.games || []).length + (db.apps || []).length);
     var social = [['github', 'gh', 'گیت‌هاب'], ['youtube', 'yt', 'یوتیوب'], ['telegram', 'tg', 'تلگرام']].map(function (a) { var u = safe(f[a[0]]); return '<a' + (u ? ' href="' + esc(u) + '" target="_blank" rel="noopener"' : '') + ' aria-label="' + a[2] + '">' + icon(a[1]) + '</a>'; }).join('');
+    var homeApps = (db.homeApps || []).map(function (id) { return db.apps.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean);
     var home = '<section class="hero"><div class="title"><h1>استودیو بازی‌سازی<span>نکس‌استودیو</span></h1><p>رویای بازی‌های بزرگ، با قلبی مستقل.</p><a class="btn" href="games.html">مشاهده بازی‌ها' + icon('left') + '</a></div></section>' +
       '<section class="games w"><h2>' + icon('pad') + 'بازی‌های ما</h2><div class="cards">' + (db.home || []).map(function (id) { return db.games.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean).map(card).join('') + '</div></section>' +
-      '<section class="apps w"><h2>' + icon('cpu') + 'برنامه‌های ما</h2><div class="cards">' + (db.homeApps || []).map(function (id) { return db.apps.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean).map(card).join('') + '</div></section>' +
-      '<section class="about w"><ul class="stats"><li><strong>بی‌نهایت</strong><span>' + esc(stats.passionText || 'علاقه به بازی‌سازی و برنامه‌نویسی') + '</span></li><li><strong>' + esc(stats.teamCount || '+۱۰') + '</strong><span>عضو تیم</span></li><li class="dual"><strong>+' + gamesCount + '</strong><span>بازی منتشر شده</span><strong>+' + appsCount + '</strong><span>برنامه منتشر شده</span></li></ul>' +
+      (homeApps.length ? '<section class="apps w"><h2>' + icon('cpu') + 'برنامه‌های ما</h2><div class="cards">' + homeApps.map(card).join('') + '</div></section>' : '') +
+      '<section class="about w"><ul class="stats"><li><strong>بی‌نهایت</strong><span>' + esc(stats.passionText || 'علاقه به بازی‌سازی و برنامه‌نویسی') + '</span></li><li><strong>' + esc(stats.teamCount || '+۱۰') + '</strong><span>عضو تیم</span></li><li><strong>+' + totalCount + '</strong><span>بازی و برنامه منتشر شده</span></li></ul>' +
       '<div class="text"><h2>دربارهٔ نکس‌استودیو</h2><p>ما یک استودیو بازی‌سازی مستقل هستیم؛ جایی برای ساخت بازی‌هایی خلاقانه، متفاوت و فراموش‌نشدنی.</p></div></section>';
     var main = page === 'index' ? home : page === 'game' ? (game ? detail(game, db.games) : '<div class="panel"><h1>بازی پیدا نشد</h1><p><a class="btn" href="games.html">بازگشت به بازی‌ها' + icon('left') + '</a></p></div>')
       : page === 'app' ? (game ? detail(game, db.apps) : '<div class="panel"><h1>برنامه پیدا نشد</h1><p><a class="btn" href="apps.html">بازگشت به برنامه‌ها' + icon('left') + '</a></p></div>')
@@ -151,10 +153,10 @@
     var tg = safe(c.telegram);
     document.title = game ? game.name : sub ? (page === 'apps' ? 'برنامه‌ها' : 'بازی‌ها') : 'نکس استودیو';
     if (sub) { document.documentElement.classList.add('sub'); B.classList.add('sub'); }
-    B.insertAdjacentHTML('beforeend', ICONS + '<div class="' + (sub ? 'wrap' : 'page') + '"><header><a class="logo" href="index.html"><b>N</b>NexStudio</a><nav aria-label="منوی اصلی">' +
+    B.insertAdjacentHTML('beforeend', fresh(ICONS + '<div class="' + (sub ? 'wrap' : 'page') + '"><header><a class="logo" href="index.html"><b>N</b>NexStudio</a><nav aria-label="منوی اصلی">' +
       '<a' + (sub ? '' : ' class="on"') + ' href="index.html">' + icon('home') + 'خانه</a><a' + (sub && page !== 'apps' ? ' class="on"' : '') + ' href="games.html">' + icon('pad') + 'بازی‌ها</a><a' + (page === 'apps' ? ' class="on"' : '') + ' href="apps.html">' + icon('cpu') + 'برنامه‌ها</a><a href="#contact" id="open-contact">' + icon('mail') + 'تماس با ما</a></nav><div class="social">' + social + '</div></header>' +
       '<main>' + main + '</main><footer class="w" id="contact"><div><span>' + esc(f.label) + '</span>' + social + '</div><small>' + esc(f.copy) + '</small></footer></div>' +
-      '<dialog id="cbox" aria-labelledby="ctitle"><h2 id="ctitle">تماس با ما</h2>' + row('tg', 'کانال تلگرام پشتیبانی', tg, tg) + row('mail', 'جیمیل', c.email, 'mailto:' + (c.email || '')) + '<form method="dialog"><button>بستن</button></form></dialog>');
+      '<dialog id="cbox" aria-labelledby="ctitle"><h2 id="ctitle">تماس با ما</h2>' + row('tg', 'کانال تلگرام پشتیبانی', tg, tg) + row('mail', 'جیمیل', c.email, 'mailto:' + (c.email || '')) + '<form method="dialog"><button>بستن</button></form></dialog>'));
     fit(); addEventListener('resize', fit);
     var b = document.getElementById('cbox');
     document.getElementById('open-contact').addEventListener('click', function (e) { e.preventDefault(); b.showModal(); });
