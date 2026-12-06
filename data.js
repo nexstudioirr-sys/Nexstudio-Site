@@ -4,14 +4,14 @@ window.NEX_DATA = {
     {
       "id": "66335997",
       "name": "Nexoria",
-      "short": "جهانی فانتزی",
-      "desc": "نکسوریا یک بازی باز‌منبع tipo ووکسلِ RPG است. در جهان distinctions vaguely procedural با شهرها، Kerkه‌ها، غارها و dungeon‌ها استكشاف می‌کنی، با NPCها می‌کاری و معامله می‌کاری،.Sendها می‌خری، جست‌و‌جو می‌کنی و در جنگ با شمشیر، کمان، جادو و درخت‌های مهارت مشارکت می‌کنی. می‌توانیmounted روی حیوانات می‌رویی، غلیدر بچینی، کابوساً کارت ساخته، کوست‌ها را انجام دهی و یا روی سرورهای多人-player با دیگران بازی کنی. ",
+      "short": "ماجراجویی جهان‌باز ",
+      "desc": "بازی‌ای در دنیایی وسیع و Procedural با گرافیک ووکسلی است؛ بازیکن در نقش یک ماجراجو به گشت‌وگذار در زیست‌بوم‌های مختلف، مبارزه با موجودات، جمع‌آوری منابع، پیشرفت تجهیزات و تجربه‌ی ماجراجویی تک‌نفره می‌پردازد. تمرکز بازی روی کاوش آزاد، نبردهای واقعی‌زمان و حس بقا/پیشرفت در دنیایی زنده است.",
       "cover": "uploads/a4b683f5f0a223da.webp",
       "images": [],
       "videos": [],
       "downloads": [],
       "specs": {
-        "genre": "RPG",
+        "genre": "جهان‌باز، اکشن-ماجراجویی، RPG ووکسلی (Sandbox)",
         "platforms": [],
         "engine": "custom engin",
         "releaseDate": "به زودی ...",
@@ -20,35 +20,25 @@ window.NEX_DATA = {
         "players": "تک نفره/چند نفره",
         "languages": [
           "فارسی",
-          "English",
-          "العربية",
-          "Türkçe",
-          "Русский",
-          "中文",
-          "日本語",
-          "한국어",
-          "Español",
-          "Français",
-          "Deutsch",
-          "Português"
+          "English"
         ]
       },
       "requirements": {
         "minimum": {
-          "os": "",
-          "cpu": "",
-          "ram": "",
-          "gpu": "",
-          "storage": "",
-          "notes": ""
+          "os": "Windows 10 (64-bit)",
+          "cpu": "۴ هسته‌ای (Intel Core i5 / AMD معادل)",
+          "ram": "8 GB",
+          "gpu": "کارت گرافیک سازگار با Vulkan یا DirectX 12 و دست‌کم ۲ گیگابایت VRAM (مانند GTX 750 یا RX 460)",
+          "storage": "GB 5 (ترجیحاً SSD)",
+          "notes": "DirectX 12"
         },
         "recommended": {
-          "os": "",
-          "cpu": "",
-          "ram": "",
-          "gpu": "",
-          "storage": "",
-          "notes": ""
+          "os": "Windows 10/11 (64-bit)",
+          "cpu": "۴ تا ۶ هسته‌ای جدیدتر (Intel Core i5/i7 یا Ryzen 5)",
+          "ram": "16 GB",
+          "gpu": "GTX 1060 / RX 580 یا بهتر (4 GB+ VRAM)",
+          "storage": "10 GB (ترجیحاً SSD)",
+          "notes": "DirectX 12"
         }
       },
       "links": {
@@ -81,5 +71,5 @@ window.NEX_DATA = {
     "gamesCount": "+۳",
     "appsCount": "+۱"
   },
-  "version": "1796546377253"
+  "version": "1796548753162"
 };
