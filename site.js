@@ -122,15 +122,6 @@
     }).join('') + '</div></section>';
   }
 
-  /* load data.js with cache-busting version */
-  (function () {
-    var version = (window.NEX_DATA && window.NEX_DATA.version) || Date.now();
-    var s = document.createElement('script');
-    s.src = 'data.js?v=' + version;
-    document.head.appendChild(s);
-    s.onload = init;
-  })();
-
   function init() {
     var db = window.NEX_DATA, ICONS = window.NEX_ICONS, f = db.footer || {}, c = db.contact || {}, stats = db.stats || {}, game = null;
     if (page === 'game') { var id = new URLSearchParams(location.search).get('id'); game = db.games.filter(function (g) { return g.id === id; })[0]; }
@@ -161,6 +152,6 @@
     var b = document.getElementById('cbox');
     document.getElementById('open-contact').addEventListener('click', function (e) { e.preventDefault(); b.showModal(); });
     b.addEventListener('click', function (e) { var r = b.getBoundingClientRect(); if (e.target === b && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY < r.bottom)) b.close(); });
-    var s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s);
   }
+  init();
 })();

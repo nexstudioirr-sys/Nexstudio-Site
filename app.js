@@ -53,8 +53,17 @@
     var toHome = u.pathname.endsWith('index.html') || u.pathname === '/' || u.pathname.endsWith('/');
     var dir = (fromHome && toGames) ? 'left' : (toHome ? 'right' : 'left');
     d.body.classList.add('leaving', 'leaving-' + dir);
-    setTimeout(function () { location.href = u.href; }, 350);
+    setTimeout(function () { location.href = u.href; }, 200);
   });
+  /* prefetch target page on hover/touch so the switch is instant */
+  var pf = {};
+  function prefetch(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return; var u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || pf[u.href] || /\.(zip|exe|rar|mp4)$/i.test(u.pathname)) return;
+    pf[u.href] = 1; var l = d.createElement('link'); l.rel = 'prefetch'; l.href = u.href; d.head.appendChild(l);
+  }
+  d.addEventListener('mouseover', prefetch); d.addEventListener('touchstart', prefetch, { passive: true });
   addEventListener('pageshow', function () { d.body.classList.remove('leaving', 'leaving-left', 'leaving-right'); });
 
   /* gentle background parallax */
