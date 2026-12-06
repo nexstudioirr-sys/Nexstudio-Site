@@ -574,6 +574,65 @@
       }).then(function (r) { if (!r.ok) return Promise.reject(r.status); toast('منتشر شد. چند دقیقه بعد در سایت دیده می‌شود.'); })
         .catch(function (e) { toast('انتشار ناموفق بود (' + e + '). مشخصات و توکن را بررسی کنید.', true); }).then(function () { pub.disabled = false; });
     } });
+    /* ===== backup and restore ===== */
+    var load = function (obj, note) {
+      if (!obj || typeof obj !== 'object' || !Array.isArray(obj.games) || obj.games.some(function (g) { return !g || typeof g.id !== 'string'; })) return toast('این فایل، اطلاعات معتبر سایت نیست.', true);
+      if (obj.apps && (!Array.isArray(obj.apps) || obj.apps.some(function (a) { return !a || typeof a.id !== 'string'; }))) return toast('بخش برنامه‌های این فایل معتبر نیست.', true);
+      Object.keys(data).forEach(function (k) { delete data[k]; });
+      Object.assign(data, JSON.parse(JSON.stringify(obj)));
+      data.footer = data.footer || {}; data.contact = data.contact || {}; data.home = data.home || [];
+      data.apps = data.apps || []; data.homeApps = data.homeApps || []; data.stats = data.stats || {};
+      draft(); openId = null; render(); toast(note + ' «انتشار تغییرات» را بزنید تا روی سایت بیاید.');
+    };
+    var fromJs = function (text) {
+      var a = text.indexOf('{', text.indexOf('NEX_DATA')), b = text.lastIndexOf('}');
+      try { return JSON.parse(text.slice(a, b + 1)); } catch (e) { return null; }
+    };
+    var stamp = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '_' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2); };
+    var repoApi = function (p) {
+      return fetch('https://api.github.com/repos/' + encodeURIComponent(gh.owner) + '/' + encodeURIComponent(gh.repo) + '/' + p, { headers: { Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github+json' } });
+    };
+    var hist = h('div', { className: 'items' });
+    var showHistory = function () {
+      if (!gh.owner || !gh.repo || !gh.token) return toast('برای دیدن تاریخچه، اول اتصال گیت‌هاب را تنظیم کنید.', true);
+      hist.replaceChildren(h('p', { className: 'muted', text: 'در حال دریافت…' }));
+      repoApi('commits?path=data.js&per_page=20&sha=' + encodeURIComponent(gh.branch)).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (list) {
+        hist.replaceChildren.apply(hist, list.length ? list.map(function (c, i) {
+          var when = new Date(c.commit.committer.date).toLocaleString('fa-IR');
+          return h('div', { className: 'it' }, h('span', { text: when + (i === 0 ? '  (نسخهٔ فعلی سایت)' : '') }),
+            h('span', { className: 'up' }, h('button', { className: 'btn', text: 'برگرداندن به این نسخه', onclick: function () {
+              if (!confirm('محتوای پنل با این نسخه جایگزین می‌شود. ادامه می‌دهید؟')) return;
+              repoApi('contents/data.js?ref=' + c.sha).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (f) {
+                var text = new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\s/g, '')), function (ch) { return ch.charCodeAt(0); }));
+                load(fromJs(text), 'نسخهٔ ' + when + ' بارگذاری شد.');
+              }).catch(function (e) { toast('دریافت این نسخه ناموفق بود (' + e + ').', true); });
+            } })));
+        }) : [h('p', { className: 'muted', text: 'هنوز تاریخچه‌ای نیست.' })]);
+      }).catch(function (e) { hist.replaceChildren(); toast('دریافت تاریخچه ناموفق بود (' + e + ').', true); });
+    };
+    var pick = h('input', { type: 'file', accept: '.json,.js,application/json', hidden: true, onchange: function () {
+      var f = pick.files[0]; pick.value = ''; if (!f) return;
+      if (f.size > 20 * 1024 * 1024) return toast('فایل خیلی بزرگ است.', true);
+      var fr = new FileReader();
+      fr.onload = function () {
+        var text = String(fr.result), obj = null;
+        try { obj = JSON.parse(text); } catch (e) { obj = fromJs(text); }
+        if (obj && obj.data && !obj.games) obj = obj.data;
+        if (confirm('محتوای پنل با این فایل جایگزین می‌شود. ادامه می‌دهید؟')) load(obj, 'بکاپ بارگذاری شد.');
+      };
+      fr.readAsText(f);
+    } });
+    app.appendChild(h('section', { className: 'box' }, h('h2', { text: 'پشتیبان‌گیری و بازگردانی' }),
+      h('p', { className: 'muted', text: 'بکاپ همهٔ اطلاعات سایت (بازی‌ها، برنامه‌ها، تماس، فوتر) را دانلود کنید. عکس و فایل‌ها داخل بکاپ نیستند؛ آن‌ها در مخزن گیت‌هاب می‌مانند.' }),
+      h('div', { className: 'bk-row' },
+        h('button', { className: 'btn primary', text: 'دانلود بکاپ', onclick: function () {
+          var d = JSON.parse(JSON.stringify(data)); d.version = String(Date.now());
+          h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })), download: 'nexstudio-backup-' + stamp() + '.json' }).click();
+        } }),
+        h('button', { className: 'btn', text: 'بازگردانی از فایل بکاپ', onclick: function () { pick.click(); } }),
+        h('button', { className: 'btn', text: 'تاریخچهٔ انتشارها (گیت‌هاب)', onclick: showHistory })),
+      pick, hist));
+
     app.appendChild(h('div', { className: 'bar' }, pub,
       h('button', { className: 'btn', text: 'دانلود data.js', onclick: function () { h('a', { href: URL.createObjectURL(new Blob([out()], { type: 'text/javascript' })), download: 'data.js' }).click(); } }),
       h('button', { className: 'btn danger', text: 'برگرداندن به نسخهٔ سایت', onclick: function () { if (confirm('تغییرات منتشرنشده پاک شود؟')) { localStorage.removeItem(KEY); location.reload(); } } })));

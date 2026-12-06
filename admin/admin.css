@@ -449,3 +449,8 @@ select[multiple]{
 .tab{flex:none;height:auto;padding:6px 14px;font-size:13px;line-height:1.5;gap:6px}
 .tab svg{width:1em;height:1em}
 .tab:hover{transform:translateY(-1px)}
+
+.it{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fffbf5;border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.it .up{margin-inline-start:0}
+.it .up button{width:auto;height:auto;padding:6px 14px;font-size:13px}
+.bk-row{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
