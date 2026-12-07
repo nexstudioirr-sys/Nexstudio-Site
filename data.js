@@ -12,8 +12,8 @@ window.NEX_DATA = {
       "downloads": [],
       "specs": {
         "genre": "جهان‌باز، اکشن-ماجراجویی، RPG ووکسلی (Sandbox)",
-        "platforms": [],
-        "engine": "custom engin",
+        "platforms": "Windows",
+        "engine": "Custom Engine",
         "releaseDate": "به زودی ...",
         "developer": "NexStudio",
         "publisher": "NexStudio",
@@ -71,5 +71,5 @@ window.NEX_DATA = {
     "gamesCount": "+۳",
     "appsCount": "+۱"
   },
-  "version": "1796548956731"
+  "version": "1796673015844"
 };
