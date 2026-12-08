@@ -142,7 +142,7 @@
       : '<div class="panel"><h1>بازی‌ها</h1></div><div class="cards">' + db.games.map(card).join('') + '</div>';
     var row = function (i, t, v, h) { return '<div class="row">' + icon(i) + '<div><strong>' + t + '</strong>' + (v ? '<a href="' + esc(h) + '" target="_blank" rel="noopener"><span>' + esc(v) + '</span></a>' : '<span>به‌زودی</span>') + '</div></div>'; };
     var tg = safe(c.telegram);
-    document.title = game ? game.name : sub ? (page === 'apps' ? 'برنامه‌ها' : 'بازی‌ها') : 'نکس استودیو';
+    if (game || sub) document.title = (game ? game.name : page === 'apps' ? 'برنامه‌ها' : 'بازی‌ها') + ' | نکس استودیو';
     if (sub) { document.documentElement.classList.add('sub'); B.classList.add('sub'); }
     B.insertAdjacentHTML('beforeend', fresh(ICONS + '<div class="' + (sub ? 'wrap' : 'page') + '"><header><a class="logo" href="index.html" aria-label="Nex Studio"><img class="lg-n" src="assets/logo-n.png" alt=""><img class="lg-t" src="assets/logo-text.png" alt="Nex Studio"></a><nav aria-label="منوی اصلی">' +
       '<a' + (sub ? '' : ' class="on"') + ' href="index.html">' + icon('home') + 'خانه</a><a' + (sub && page !== 'apps' ? ' class="on"' : '') + ' href="games.html">' + icon('pad') + 'بازی‌ها</a><a' + (page === 'apps' ? ' class="on"' : '') + ' href="apps.html">' + icon('cpu') + 'برنامه‌ها</a><a href="#contact" id="open-contact">' + icon('mail') + 'تماس با ما</a></nav><div class="social">' + social + '</div></header>' +
